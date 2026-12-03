@@ -6,25 +6,40 @@ test('final-chapter papers match the midterm format (5 × 8 points) with complet
  for(const k of ['A','B','C','D','E']){const qs=vm.runInContext(`CHAPTER_FINAL.${k}`,c);assert.equal(qs.length,5);assert.equal(qs.reduce((s,q)=>s+q.points,0),40);
   for(const q of qs){assert.ok(q.words&&q.warmup&&q.question&&q.hint&&q.reading&&q.source&&Number.isInteger(q.lesson));assert.ok(q.steps.length>=4);assert.equal(q.rubric.reduce((s,r)=>s+parseInt(r),0),q.points);}}
 });
-test('final-chapter numerical answers are independently reproduced',()=>{
- close(50-1.2*Math.exp(-.015)-45*Math.exp(-.03),5.1478);
- const u=Math.exp(.3*Math.sqrt(.5)),d=1/u,p=(Math.exp(.025)-d)/(u-d),g=Math.exp(-.025),pu=g*(1-p)*2,pd=g*(p*2+(1-p)*(52-50*d*d));
- close(g*(p*pu+(1-p)*pd),5.4213);close(g*(p*pu+(1-p)*Math.max(pd,52-50*d)),6.0394);
- close(N((Math.log(40/45)+.115*.5)/(.3*Math.sqrt(.5))),.3881,.001);
- const bs=(S,K,r,s,T)=>{const d1=(Math.log(S/K)+(r+s*s/2)*T)/(s*Math.sqrt(T)),d2=d1-s*Math.sqrt(T);return[S*N(d1)-K*Math.exp(-r*T)*N(d2),K*Math.exp(-r*T)*N(-d2)-S*N(-d1)]};
- const sa=60-1.5*Math.exp(-.04/6)-1.5*Math.exp(-.04*5/12),[c4,p4]=bs(sa,58,.04,.28,.75);close(c4,5.8504);close(p4,5.1014);
- const w1=4500/1.6;close(w1,2812.5);close(3000-.6*w1,1312.5);
- close(4.2-(31-30*Math.exp(-.04)),2.0237);close(4.2-(31-.5*Math.exp(-.08/6)-30),3.6934);
- const fu=Math.exp(.125),fd=1/fu,q=(1-fd)/(fu-fd),h=Math.exp(-.01),up=h*(1-q)*50,dn=Math.max(h*(q*50+(1-q)*(1250-1200*fd*fd)),1250-1200*fd);close(h*(q*up+(1-q)*dn),112.658);
- close(N(-1.75),.0401,.0005);
- close(bs(50-.7*Math.exp(-.01)-.7*Math.exp(-.025),50,.06,.25,.5)[0],3.4723);close(bs(50-.7*Math.exp(-.01),50,.06,.25,5/12)[0],3.4316);
- close(bs(50,50,.05,.25,.5)[1],2.8955);
- close(1600*Math.exp(.14),1840.44,.01);close(bs(40,45,.05,.3,1)[0],3.6585);close(100*Math.exp(-.05)*N((Math.log(40/45)+.005)/.3),33.624,.01);
- close(Math.sqrt(.2125),.461,.001);close(.04-.2*.01*5+.5*.0225*.0016*25,.03045,1e-6);
- const th=.04*5e4+.5*.0625*3600*1500;close(th,170750);close(Math.sqrt(th/365/750),.79,.005);
- {const u=Math.exp(.1),d=1/u,a=Math.exp(.01),p=(a-d)/(u-d),g=Math.exp(-.015);let V=[0,1,2,3].map(j=>Math.max(105-100*u**j*d**(3-j),0));for(let i=2;i>=0;i--)V=Array.from({length:i+1},(_,j)=>Math.max(g*(p*V[j+1]+(1-p)*V[j]),105-100*u**j*d**(i-j)));close(V[0],8.433);}
+test('papers A, B and C (twist rewrite): numerical answers are independently reproduced',()=>{
+ const n=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+ const bs=(S,K,r,s,T,q=0)=>{const d1=(Math.log(S/K)+(r-q+s*s/2)*T)/(s*Math.sqrt(T)),d2=d1-s*Math.sqrt(T);return{c:S*Math.exp(-q*T)*N(d1)-K*Math.exp(-r*T)*N(d2),p:K*Math.exp(-r*T)*N(-d2)-S*Math.exp(-q*T)*N(-d1),d1,d2}};
+ // A1 call spread
+ close(5*Math.exp(-.05),4.756);close(5.2*Math.exp(.05)-5,.4666);
+ // A2 implied u
+ {const u=1.06/.94;close(u,1.1277);close(Math.log(u)/.5,.240,.001);close(1/(u+1),.47);close((100*u-105)/(u+1),3.65);}
+ // A3 drift drag
+ close(100*Math.exp(1.2),332.01,.01);close(100*Math.exp(.75),211.70,.01);close(N(-.75/(.3*Math.sqrt(10))),.215,.001);
+ // A4 implied vol
+ {const o=bs(100,100,.05,.2,.5);close(o.c,6.89);const v=100*Math.sqrt(.5)*n(o.d1);close(v,27.36,.01);const s1=.2+(8-o.c)/v;close(s1,.2406,.0005);close(bs(100,100,.05,s1,.5).c,8.00);}
+ // A5 hedge puts with calls
+ {const op=bs(50,50,.05,.25,.5),oc=bs(50,55,.05,.25,.5),k=.25*50*Math.sqrt(.5);close(N(op.d1)-1,-.4091,.0005);close(N(oc.d1),.3785,.0005);close(1000*(1-N(op.d1))/N(oc.d1),1081,1);close(-1000*n(op.d1)/k-1081*n(oc.d1)/k,-90.5,.2);}
+ // B1 negative rates
+ close(100-80*Math.exp(.01),19.20);close(110*Math.exp(.01)-100,11.11);
+ // B2 currency tree
+ {const u=Math.exp(.15*Math.sqrt(.5)),d=1/u,a=Math.exp(-.03),p=(a-d)/(u-d),g=Math.exp(-.01),S=1.3,K=1.25;close(p,.3344,.0005);const f=[0,1,2].map(j=>Math.max(S*u**j*d**(2-j)-K,0)),hu=g*(p*f[2]+(1-p)*f[1]),hd=g*(p*f[1]+(1-p)*f[0]);close(g*(p*hu+(1-p)*hd),.0610,.0005);close(g*(p*Math.max(hu,S*u-K)+(1-p)*hd),.0756,.0005);}
+ // B3 zero-drift power
+ close(.5*(.04-.08)+.25*.16/2,0,1e-12);
+ // B4 digitals and gap
+ {const o=bs(40,42,.06,.35,.5),aon=40*N(o.d1),con=42*Math.exp(-.03)*N(o.d2);close(aon,20.76,.01);close(con,17.15,.01);close(aon-con,o.c);close(aon-40*Math.exp(-.03)*N(o.d2),4.43,.01);}
+ // B5 portfolio insurance
+ {const o=bs(1000,950,.04,.2,1,.02),dp=Math.exp(-.02)*(N(o.d1)-1);close(dp,-.3176,.0005);close(90000*o.p/1e6,4.18,.01);const d2=Math.exp(-.02)*(N(bs(950,950,.04,.2,1,.02).d1)-1);close(90000*(d2-dp),-8532,5);}
+ // C1 dividend thresholds
+ close(50*(1-Math.exp(-.015)),.744,.001);close(50*(1-Math.exp(-.005)),.249,.001);
+ // C2 chooser
+ {const g=Math.exp(-.025),p=(1/g-.8)/.4,cu=g*p*22,pd=g*(p*2+(1-p)*18);close(g*(p*cu+(1-p)*pd),10.37,.01);}
+ // C3 correlated processes
+ close((16-13)/12,.25);close(N(-11/Math.sqrt(32)),.026,.001);
+ // C4 dividend date
+ {const a=bs(50-2*Math.exp(-.0125),50,.05,.3,.5),b=bs(50,50,.05,.3,.5);close(a.c,3.73,.01);close(a.p,4.47,.01);close(b.c,4.82,.01);close(b.p,3.58,.01);}
+ // C5 theta from the PDE, rho
+ {const o=bs(100,100,.05,.2,1),D=N(o.d1),G=n(o.d1)/20,th=.05*o.c-5*D-.5*.04*1e4*G;close(th,-6.41,.01);close(th,-100*n(o.d1)*.1-5*Math.exp(-.05)*N(o.d2),1e-9);close(100*Math.exp(-.05)*N(o.d2),53.23,.01);close(bs(100,100,.06,.2,1).c,10.99,.01);}
 });
-
 test('twist papers D and E: numerical answers are independently reproduced',()=>{
  const n=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
  const bs=(S,K,r,s,T)=>{const d1=(Math.log(S/K)+(r+s*s/2)*T)/(s*Math.sqrt(T)),d2=d1-s*Math.sqrt(T);return{c:S*N(d1)-K*Math.exp(-r*T)*N(d2),p:K*Math.exp(-r*T)*N(-d2)-S*N(-d1),d1,d2}};

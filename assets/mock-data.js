@@ -2,202 +2,190 @@
 const MOCKS = {
   "derivatives": [
     {
-      "title": "Price a forward and test an arbitrage",
+      "title": "A European put worth less than exercising it",
       "points": 12,
-      "lesson": 5,
-      "source": "Syllabus: forward fair value and arbitrage; extends midterm Q1.",
-      "words": "A forward fixes a future purchase price. A known dividend belongs to the stock owner before delivery. Arbitrage means matching cash flows with no net risk under the stated assumptions.",
-      "warmup": "Without dividends, buying a $100 stock with a 5% continuously compounded loan creates a one-year cost of 100 exp(0.05) = $105.13.",
-      "question": "A stock is $100. It pays a known $2 dividend in six months. The continuously compounded risk-free rate is 5% and delivery is in one year. Find the fair forward price. A dealer instead quotes $106. Describe the cash-and-carry trade and its terminal profit per share. Assume borrowing/lending at 5%, no fees, and the dividend is certain.",
-      "hint": "Borrow the stock price today; use the dividend to reduce the loan at six months.",
+      "lesson": 35,
+      "source": "Mixed Ch 11 + 15 · Twist: BSM gives a price below the option's exercise value. Is BSM wrong, or is that allowed?",
+      "words": "Exercise value (intrinsic value) of a put is K − S. A European put can only be exercised at expiry, so today it is worth the present value of what it will pay, which can be less than K − S. An American put can be exercised now, so it is always worth at least K − S.",
+      "warmup": "r = 10%, T = 1, K = 100, S = 1 (almost worthless stock). The put will pay about 99 in a year, worth about 100e^(−0.1) − 1 = $89.48 today, less than 99 now.",
+      "question": "A non-dividend stock is $30. A 1-year European put has strike $50. r = 8%, σ = 20%. (a) Price the put with BSM. (b) Compare it with the exercise value K − S. Explain in words why a European put can be worth less than exercising it. (c) Use put-call parity to explain why the BSM put is close to K·e^(−rT) − S here. (d) What can you say about the American put with the same terms? Give a lower bound for its early-exercise premium.",
+      "hint": "Deep in the money: the call is almost worthless, so parity gives p ≈ K·e^(−rT) − S.",
       "steps": [
-        "Dividend PV = 2 exp(-0.05 × 0.5) = $1.9506.",
-        "Fair delivery price = (100 - 1.9506) exp(0.05) = $103.0765.",
-        "Borrow $100, buy one share, and sell a one-year forward at $106. Net initial cash is zero.",
-        "At six months use the $2 dividend to reduce the debt. At maturity deliver the share for $106 and repay 100 exp(0.05) - 2 exp(0.025) = $103.0765.",
-        "Locked terminal profit = $2.9235. This relies on identical timing and frictionless funding."
+        "(a) d1 = [ln(30/50) + (0.08 + 0.02)(1)]/0.20 = −2.054, d2 = −2.254. p = 50e^(−0.08)N(2.254) − 30N(2.054) = $16.20.",
+        "(b) Exercise value = 50 − 30 = $20. BSM gives $16.20, which is less. Nothing is wrong: the European holder must wait a year to receive $50, and $50 in a year is worth only $46.16 today. Waiting costs interest on K.",
+        "(c) Parity: p = c + K·e^(−rT) − S. The call (K = 50 on a $30 stock) is worth only $0.04, so p ≈ 46.16 − 30 = $16.16.",
+        "(d) The American put can be exercised now, so it is worth at least $20. Early-exercise premium ≥ 20 − 16.20 = $3.80. For such a deep put, early exercise right away is likely optimal: you collect $50 now and earn interest on it."
       ],
       "rubric": [
-        "3: dividend timing and PV",
-        "3: fair forward price",
-        "4: all trade cash flows",
-        "2: profit and assumptions"
+        "3: BSM put price",
+        "3: comparison with intrinsic and the reason",
+        "3: parity explanation",
+        "3: American bound and premium"
       ],
-      "reading": "Hull: forward prices with known income; supplied forward-pricing lecture."
+      "reading": "Hull: Properties of stock options (early exercise of puts); The Black-Scholes-Merton model (pricing formulas)."
     },
     {
-      "title": "Separate margin deposits from trading profit",
-      "points": 12,
-      "lesson": 6,
-      "source": "Syllabus: futures mechanics; extends midterm Q2–Q3.",
-      "words": "Short means you gain when the futures quote falls. Maintenance margin is the trigger; initial margin is the target after a call.",
-      "warmup": "A short position of 100 units loses $100 when the quote rises by $1. A deposit of $100 covers collateral but does not undo that loss.",
-      "question": "You short two futures contracts at 4,000. Each has a $50 multiplier per index point. Total initial margin is $2,000 and total maintenance margin is $1,500. Settlement quotes are 4,003 on day 1 and 4,006 on day 2. Margin earns no interest. Show daily P/L, balances before deposits, any required deposit, cumulative P/L and total deposits. Calls occur strictly below maintenance.",
-      "hint": "Daily P/L = -2 × 50 × (new quote - previous quote).",
-      "steps": [
-        "Total exposure is 100 dollars per point; use the short-position minus sign.",
-        "Day 1: P/L = -$300; balance = $1,700. No call.",
-        "Day 2: P/L = -$300; balance before deposit = $1,400, below $1,500.",
-        "Deposit $600 to restore $2,000. Total deposits, including the original $2,000, are $2,600.",
-        "Cumulative trading P/L = -$600. Check: deposits $2,600 plus P/L -$600 = final balance $2,000."
-      ],
-      "rubric": [
-        "2: exposure and sign",
-        "3: day 1",
-        "3: day 2 and margin call",
-        "4: cumulative loss and balance identity"
-      ],
-      "reading": "Hull: futures markets and margin; supplied futures-markets lecture."
-    },
-    {
-      "title": "Set and revalue a plain interest-rate swap",
-      "points": 12,
-      "lesson": 8,
-      "source": "Syllabus: swap applications and fair value; extends midterm Q5.",
-      "words": "A discount factor is the price today of $1 paid later. A par swap has zero value at inception. A payer swap pays fixed and receives floating.",
-      "warmup": "If annual discount factors are 0.96 and 0.90, a two-year par fixed rate is (1 - 0.90)/(0.96 + 0.90).",
-      "question": "A three-year swap has annual payments, $1m notional and discount factors D1 = 0.96, D2 = 0.91, D3 = 0.85. Calculate the par fixed rate K. In a hypothetical immediate repricing before any floating coupon has fixed, the factors become 0.95, 0.88, 0.80. Find the value to the fixed-rate payer. Assume the floating leg resets at valuation, a single projection/discount curve, and unit accrual periods.",
-      "hint": "At reset, PV of floating coupons is N(1 - D3); PV of fixed coupons is NK times the sum of discount factors.",
-      "steps": [
-        "Original annuity factor = 0.96 + 0.91 + 0.85 = 2.72.",
-        "K = (1 - 0.85)/2.72 = 0.05514706, or 5.5147% annually.",
-        "After repricing, floating coupon PV = 1,000,000 × (1 - 0.80) = $200,000.",
-        "Fixed coupon PV = 1,000,000 × K × 2.63 = $145,036.76.",
-        "Payer value = floating minus fixed = +$54,963.24. Away from a reset, account for the already-fixed next floating coupon."
-      ],
-      "rubric": [
-        "3: original annuity and par rate",
-        "3: floating PV",
-        "3: fixed PV",
-        "3: payer sign and reset assumption"
-      ],
-      "reading": "Hull: interest-rate swaps; supplied duration/swaps lecture."
-    },
-    {
-      "title": "Use parity and distinguish payoff from profit",
-      "points": 12,
-      "lesson": 21,
-      "source": "Syllabus: option basics and strategies.",
-      "words": "Payoff is the contract cash at expiry. Profit subtracts its initial cost; this question explicitly ignores financing of that cost.",
-      "warmup": "A call with strike $100 has payoff $20 at a stock price of $120. If its premium was $8, simple profit is $12.",
-      "question": "A non-dividend-paying stock is $100. A European call with strike $100 costs $9 and the strike discount factor is 0.95. Find the matching put price and explain put-call parity as two equal terminal portfolios. Separately, a bull call spread buys a strike-90 call for $15 and sells a strike-110 call for $4. Find its payoff and simple profit at stock prices 80, 100 and 120, plus maximum loss and gain. Ignore financing of premiums for the spread.",
-      "hint": "Parity: call + discounted strike = put + stock. Spread payoff is the difference of two call payoffs.",
-      "steps": [
-        "Put = 9 + 100 × 0.95 - 100 = $4.",
-        "Call plus a bond paying $100 and stock plus put both pay max(stock price, 100) at expiry; their prices must match.",
-        "Spread premium paid = 15 - 4 = $11. Payoff = max(S - 90, 0) - max(S - 110, 0).",
-        "At S = 80, 100, 120: payoffs are $0, $10, $20; simple profits are -$11, -$1, +$9.",
-        "Maximum loss is $11; maximum gain is $9. Profit and payoff are different graphs."
-      ],
-      "rubric": [
-        "3: put price",
-        "3: replication explanation",
-        "4: three payoffs and profits",
-        "2: maximum gain/loss"
-      ],
-      "reading": "Hull: properties of stock options and trading strategies."
-    },
-    {
-      "title": "Work backward through an American option tree",
-      "points": 12,
+      "title": "Get delta and gamma from a tree and compare with BSM",
+      "points": 13,
       "lesson": 15,
-      "source": "Syllabus: option modeling and fair value; extension beyond the midterm.",
-      "words": "Risk-neutral probabilities price tradable claims; they need not be forecasts. An American option allows early exercise.",
-      "warmup": "At any American put node, compare the discounted continuation value with immediate exercise max(K - S, 0). Keep the larger.",
-      "question": "A stock starts at $100. Each of two periods multiplies it by u = 1.2 or d = 0.8. The risk-free growth factor is R = 1.05 each period. Price a strike-$105 American put and the corresponding European put. Show the terminal payoffs, pricing probability, continuation values and early-exercise decision. Assume no dividends and a frictionless tree.",
-      "hint": "q = (R - d)/(u - d). The period-1 down node is the important exercise decision.",
+      "source": "Mixed Ch 13 + 15 + 19 · Twist: the Greeks are read off the tree, then checked against BSM, and you must explain the gap.",
+      "words": "On a tree, delta is the change in option value divided by the change in stock price between two nodes. Gamma is how much delta changes from the lower to the upper node, divided by the change in stock price. More steps make the tree closer to BSM.",
+      "warmup": "At the up node delta is 0.9 and at the down node 0.3. The stock is 120 there and 85 there. Gamma ≈ (0.9 − 0.3)/(120 − 85) = 0.017.",
+      "question": "A non-dividend stock is $100, σ = 20%, r = 5%. Use a two-step CRR tree for a 1-year European call with strike $100. (a) Find u, d and p, and price the call. (b) Find delta at time 0 and at both 6-month nodes. (c) Estimate gamma from the tree. (d) BSM gives c = $10.45, Δ = 0.637, Γ = 0.0188. Explain why the tree price and gamma differ so much, and what you would change.",
+      "hint": "Δt = 0.5. Gamma ≈ (Δ_up − Δ_down)/[(S·u² − S·d²)/2], using the midpoints of the stock ranges at the 6-month nodes.",
       "steps": [
-        "q = (1.05 - 0.8)/(1.2 - 0.8) = 0.625; 0 < q < 1.",
-        "Terminal stock prices are 144, 96, 64. Put payoffs are 0, 9, 41.",
-        "At S = 120, continuation = (0.625 × 0 + 0.375 × 9)/1.05 = $3.2143; immediate exercise is 0.",
-        "At S = 80, continuation = (0.625 × 9 + 0.375 × 41)/1.05 = $20; immediate exercise is $25. American exercise wins.",
-        "American root value = (0.625 × 3.2143 + 0.375 × 25)/1.05 = $10.8418, greater than immediate exercise $5.",
-        "European root uses $20 at the down node: value = $9.0561. Early-exercise flexibility is worth $1.7857."
+        "(a) u = e^(0.2√0.5) = 1.1519, d = 0.8681, p = (e^(0.025) − 0.8681)/(1.1519 − 0.8681) = 0.5539.",
+        "Final prices 132.69, 100, 75.36. Payoffs 32.69, 0, 0. Up node = e^(−0.025)(0.5539 × 32.69) = 17.66. Down node = 0. Today = e^(−0.025)(0.5539 × 17.66) = $9.54.",
+        "(b) Δ₀ = (17.66 − 0)/(115.19 − 86.81) = 0.622. Δ_up = (32.69 − 0)/(132.69 − 100) = 1.000. Δ_down = 0/(100 − 75.36) = 0.",
+        "(c) Γ ≈ (1.000 − 0)/[(132.69 − 75.36)/2] = 1/28.66 = 0.0349.",
+        "(d) The price is $0.91 too low and gamma is almost double. With only 3 final prices, the payoff (which only pays at the top node) is very lumpy: delta jumps straight from 0 to 1. Use many more steps (say 50 to 100). Price and delta converge quickly; gamma, a second difference, converges slowest."
       ],
       "rubric": [
-        "2: q",
-        "2: terminal payoffs",
-        "4: both continuation/exercise comparisons",
-        "2: American root",
-        "2: European comparison"
+        "4: u, d, p and the tree price",
+        "3: three deltas",
+        "3: tree gamma",
+        "3: explanation of the gap and the fix"
       ],
-      "reading": "Hull: binomial trees and American exercise; supplied Binomial_trees.pdf. This adds depth beyond the short app lesson."
+      "reading": "Hull: Binomial trees (delta, increasing the number of steps); The Greek letters (calculating Greeks from trees appears in Hull's numerical procedures chapter)."
     },
     {
-      "title": "Connect a delta hedge to Black–Scholes",
-      "points": 14,
-      "lesson": 16,
-      "source": "Syllabus: fair-value derivation, Black–Scholes and Greeks.",
-      "words": "Delta is the local change in option value per $1 stock move. A locally riskless hedge removes the Brownian shock, not all future risk without rebalancing.",
-      "warmup": "If a call delta is 0.6, buying 0.6 shares offsets the immediate stock sensitivity of one short call.",
-      "question": "Assume dS = μS dt + σS dW and a smooth European option V(S,t), no dividends, frictionless continuous hedging and constant r, σ. Using Ito’s lemma, explain why a position long V and short V_S shares earns r locally and derive the BSM PDE. Then value a one-year call with S = K = 100, r = 5%, σ = 20%, given N(d1) = 0.63683, N(d2) = 0.55962 and exp(-0.05) = 0.951229. State delta and two model limitations.",
-      "hint": "Ito gives dV = (V_t + μS V_S + 0.5σ²S²V_SS)dt + σS V_S dW. Subtract V_S dS.",
-      "steps": [
-        "The self-financing hedged change is dV - V_S dS = (V_t + 0.5σ²S²V_SS)dt; the dW and μ terms cancel.",
-        "The hedge value is V - S V_S. No arbitrage requires its drift to equal r(V - S V_S).",
-        "Rearrange: V_t + 0.5σ²S²V_SS + rS V_S - rV = 0, with terminal condition V(S,T) = max(S - K, 0) for a call.",
-        "C = S N(d1) - K exp(-rT) N(d2) = 100 × 0.63683 - 100 × 0.951229 × 0.55962 ≈ $10.45.",
-        "Delta = N(d1) = 0.63683. For one short option on one share, buy that many shares initially and rebalance.",
-        "Constant volatility omits smiles and volatility changes; continuous frictionless hedging omits costs, gaps and discrete rebalancing. These limitations matter for actual hedging."
-      ],
-      "rubric": [
-        "4: cancellation and self-financing reasoning",
-        "3: PDE and terminal condition",
-        "3: numerical call",
-        "2: delta",
-        "2: two limitations"
-      ],
-      "reading": "Hull: Wiener processes, Ito and the Black–Scholes model. Derivation is an original scaffold, not a reproduced exam answer."
-    },
-    {
-      "title": "Scale Brownian shocks and interpret log returns",
-      "points": 14,
-      "lesson": 11,
-      "source": "Syllabus: Wiener processes underlying option models.",
-      "words": "A Brownian increment over length Δt is sqrt(Δt) times a standard-normal draw. Drift scales with time; uncertainty scales with its square root.",
-      "warmup": "Annual volatility 20% becomes 10% over a quarter: 20% × sqrt(0.25). It is not 5%.",
-      "question": "For geometric Brownian motion with S0 = 100, μ = 6% annually and σ = 20% annually, use Ito to give the distribution of ln(S_T/S0). At T = 0.25 years, find its mean and standard deviation. Calculate S_T for a standard-normal draw Z = -1. Explain which drift changes under risk-neutral valuation if r = 4% and there are no dividends.",
-      "hint": "For f(S) = ln S, f_S = 1/S and f_SS = -1/S². Include the second-order Ito term.",
-      "steps": [
-        "Ito gives d ln S = (μ - 0.5σ²)dt + σ dW.",
-        "Thus ln(S_T/S0) = (μ - 0.5σ²)T + σ sqrt(T) Z, with Z standard normal.",
-        "Quarter-year mean = (0.06 - 0.5 × 0.20²) × 0.25 = 0.01. Standard deviation = 0.20 sqrt(0.25) = 0.10.",
-        "For Z = -1, log return = 0.01 - 0.10 = -0.09, so S_T = 100 exp(-0.09) = $91.39.",
-        "Under the risk-neutral measure replace μ by r = 0.04. Log-return mean becomes 0.005; volatility remains 0.10 in this model.",
-        "The physical drift describes the assumed real-world process; the pricing drift enforces no-arbitrage valuation. They answer different questions."
-      ],
-      "rubric": [
-        "4: Ito log transformation",
-        "3: distribution and time scaling",
-        "3: numerical price",
-        "2: risk-neutral drift",
-        "2: interpretation"
-      ],
-      "reading": "Hull: Wiener processes and Ito; Valuation stochastic-process lecture for supporting intuition."
-    },
-    {
-      "title": "Explain what a delta hedge leaves behind",
+      "title": "The forward price has no drift in the risk-neutral world",
       "points": 12,
-      "lesson": 16,
-      "source": "Syllabus: option Greeks and derivative uses.",
-      "words": "Gamma measures how delta changes as the stock moves. Vega measures sensitivity to a volatility change. Here vega is quoted per one percentage point of volatility.",
-      "warmup": "A share has delta 1 and gamma 0. Shares can neutralize delta but cannot cancel option gamma.",
-      "question": "A dealer is short 100 calls, each covering 100 shares. Each per-share call has delta 0.60, gamma 0.02 per dollar, and vega $0.15 per one percentage-point volatility increase. How many shares make the position initially delta neutral? Estimate the hedged P/L for a $2 stock rise at unchanged volatility using 0.5 Γ(ΔS)². Separately estimate P/L for a 3-percentage-point volatility rise at unchanged stock price. Ignore time decay, funding and higher-order terms. Explain the hedge limitations.",
-      "hint": "There are 10,000 option-share units. Short positions reverse the Greeks’ signs.",
+      "lesson": 36,
+      "source": "Mixed Ch 14 + 15 · Twist: Itô shows the forward price is the risk-neutral expected price, yet the chance of ending above it is less than 50%.",
+      "words": "The forward price is F = S·e^(r(T − t)). It is what you agree today to pay at T. In the risk-neutral world the stock grows at r, so the expected future price equals F. But expected is not the same as the typical (median) outcome.",
+      "warmup": "S = 100, r = 3%, T = 1: F = 100e^(0.03) = $103.05.",
+      "question": "A non-dividend stock follows dS = μS dt + σS dz. Let F = S·e^(r(T − t)) be the forward price for delivery at T. (a) Use Itô's lemma to find the process for F. (b) What does F's drift become in the risk-neutral world? What does that say about E*[S_T]? (c) With S = 50, r = 5%, σ = 25%, T = 1, find F and the risk-neutral probability that S_T ends above F. (d) The answer to (c) is below 50% even though F is the expected value. Explain why.",
+      "hint": "F_S = e^(r(T − t)), F_SS = 0, F_t = −rS·e^(r(T − t)) = −rF. For (c), ln S_T is normal with mean ln S + (r − σ²/2)T.",
       "steps": [
-        "Option position delta = -10,000 × 0.60 = -6,000. Buy 6,000 shares.",
-        "Total option gamma = -10,000 × 0.02 = -200 per dollar. The stock adds zero gamma.",
-        "After canceling the first-order delta term, estimated stock-move P/L = 0.5 × (-200) × 2² = -$400.",
-        "Total vega = -10,000 × 0.15 = -$1,500 per volatility percentage point. A 3-point increase gives approximately -$4,500.",
-        "Delta neutrality is local and temporary. Gamma changes delta, volatility changes option prices, and discrete hedging/costs prevent a perfect continuous hedge."
+        "(a) dF = [e^(r(T−t))μS − rF]dt + e^(r(T−t))σS dz = (μ − r)F dt + σF dz.",
+        "(b) Risk-neutral: μ = r, so dF = σF dz with zero drift. F today equals its expected value at T, and at T, F_T = S_T. So E*[S_T] = F₀ = S·e^(rT).",
+        "(c) F = 50e^(0.05) = $52.56. P*(S_T > F) = N([ln(S/F) + (r − σ²/2)T]/(σ√T)) = N(−σ√T/2) = N(−0.125) = 45.0%.",
+        "(d) S_T is lognormal, skewed to the right. A few very high outcomes pull the mean up, so the median (e^(−σ²T/2) × F) is below the mean. More than half the outcomes end below F, balanced by a long tail above."
       ],
       "rubric": [
-        "3: multiplier and share hedge",
-        "3: gamma P/L",
-        "3: vega units and P/L",
-        "3: limitations"
+        "3: Itô for F",
+        "3: zero drift and E*[S_T]",
+        "3: F and the probability",
+        "3: mean vs median explanation"
       ],
-      "reading": "Hull: Greeks and hedging. Supplied syllabus lists Greeks in the final option block."
+      "reading": "Hull: Wiener processes and Itô's lemma (application to forward contracts); BSM chapter (lognormal distribution)."
+    },
+    {
+      "title": "Find the strike where the call's delta is exactly 0.5",
+      "points": 13,
+      "lesson": 16,
+      "source": "Mixed Ch 15 + 19 · Twist: 'at the money' in delta terms is not K = S. You solve for the strike, then show delta is not the probability of exercise.",
+      "words": "Call delta is N(d1). It equals 0.5 when d1 = 0. Many people think delta is the probability the call finishes in the money, but that probability (risk-neutral) is N(d2), which is smaller.",
+      "warmup": "d1 = 0 means ln(S/K) + (r + σ²/2)T = 0, so K = S·e^((r + σ²/2)T). With S = 100, r = 0, σ = 20%, T = 1: K = 100e^(0.02) = $102.02.",
+      "question": "A non-dividend stock is $80, r = 4%, σ = 30%, T = 6 months. (a) Find the strike K at which the call's delta is 0.5. (b) Price that call and its put. (c) What is the risk-neutral probability that this call is exercised? Why is it not 0.5? (d) A trader buys 1,000 of these calls and sells 500 shares. Explain in a sentence what risk is left right after the trade.",
+      "hint": "Set d1 = 0. Then d2 = −σ√T, so N(d2) = N(−0.2121).",
+      "steps": [
+        "(a) K = 80e^((0.04 + 0.045)(0.5)) = 80e^(0.0425) = $83.47.",
+        "(b) d1 = 0, d2 = −0.3 × 0.7071 = −0.2121. c = 80 × 0.5 − 83.47e^(−0.02)N(−0.2121) = 40 − 81.82 × 0.4160 = $5.96. Put (parity) = c + K·e^(−rT) − S = 5.96 + 81.82 − 80 = $7.78.",
+        "(c) N(d2) = N(−0.2121) = 41.6%. Delta also includes how much the call pays when it is exercised (more when S ends far above K), not just whether it is exercised. N(d1) is the probability under a different measure (using the stock as the unit), which tilts toward high S.",
+        "(d) Delta is zero (1,000 × 0.5 − 500), but gamma and vega are positive: the trader gains from big moves in either direction and from rising volatility, and loses theta each day."
+      ],
+      "rubric": [
+        "3: strike solved from d1 = 0",
+        "4: call and put prices",
+        "4: probability of exercise and why it is not delta",
+        "2: remaining risk"
+      ],
+      "reading": "Hull: The Black-Scholes-Merton model (N(d2) as exercise probability); The Greek letters (delta)."
+    },
+    {
+      "title": "How big a daily move does a delta hedger need to break even?",
+      "points": 12,
+      "lesson": 26,
+      "source": "Mixed Ch 19 + 14 · Twist: you combine theta and gamma to find a break-even stock move, then compare it with the one-day standard deviation from the stock process.",
+      "words": "A delta-hedged position still gains or loses: change ≈ ½Γ(ΔS)² + ΘΔt. If you are long the option (long gamma, negative theta), you win on big moves and lose time value on quiet days. The break-even move is where these two cancel.",
+      "warmup": "Γ = 0.05, Θ = −0.02 per day. Break-even: ½ × 0.05 × (ΔS)² = 0.02, so ΔS = √0.8 = $0.89.",
+      "question": "A non-dividend stock is $60, r = 3%, σ = 25%. You buy one 3-month at-the-money European call (K = 60) and delta-hedge it. (a) Find gamma and theta (per calendar day). (b) Find the daily stock move that makes the hedged position break even for the day. (c) Compare it with the one-day standard deviation of the stock, S·σ·√(1/365). Why are they so close? (d) If you think the stock will actually be more volatile than 25%, should you be long or short this hedged call? Explain.",
+      "hint": "Γ = φ(d1)/(Sσ√T). Θ = −Sφ(d1)σ/(2√T) − rK·e^(−rT)N(d2). Break-even ΔS = √(−2Θ_day/Γ).",
+      "steps": [
+        "d1 = [0 + (0.03 + 0.03125)(0.25)]/(0.25 × 0.5) = 0.1225, d2 = −0.0025. φ(d1) = 0.3960.",
+        "(a) Γ = 0.3960/(60 × 0.25 × 0.5) = 0.0528. Θ = −60 × 0.3960 × 0.25/(2 × 0.5) − 0.03 × 60e^(−0.0075) × N(−0.0025) = −5.94 − 0.89 = −6.83 a year, or −0.0187 a day.",
+        "(b) ½ × 0.0528 × (ΔS)² = 0.0187, so ΔS = √(2 × 0.0187/0.0528) = $0.84.",
+        "(c) One-day standard deviation = 60 × 0.25 × √(1/365) = $0.785. They are nearly equal because BSM prices the option so that, at volatility σ, the expected gamma gain ½ΓS²σ²Δt pays for theta (from the BSM equation Θ + ½σ²S²Γ ≈ 0 for an at-the-money option when r is small).",
+        "(d) Long. If actual moves are bigger than the 25% the option price assumes, typical daily moves beat the $0.84 break-even more often, and the gamma gains outweigh the theta cost."
+      ],
+      "rubric": [
+        "4: gamma and daily theta",
+        "3: break-even move",
+        "3: comparison with the one-day standard deviation",
+        "2: long or short volatility view"
+      ],
+      "reading": "Hull: The Greek letters (relationship between delta, theta and gamma); Wiener processes (variance grows with time)."
+    },
+    {
+      "title": "A tree that lets you make free money",
+      "points": 13,
+      "lesson": 15,
+      "source": "Mixed Ch 13 + 11 · Twist: the tree itself is broken. You must spot it from p, find the arbitrage, and state the rule a tree must follow.",
+      "words": "In a one-step tree, the risk-neutral probability is p = (e^(rΔt) − d)/(u − d). It is only a real probability (between 0 and 1) if d < e^(rΔt) < u. If the risk-free investment beats the stock even in the up state, nobody should hold the stock.",
+      "warmup": "S = 100, up 110 or down 95, r = 0: p = (1 − 0.95)/(1.10 − 0.95) = 0.333. Fine, between 0 and 1.",
+      "question": "A stock is $50. In 1 year it will be $54 or $45. The continuously compounded risk-free rate is 20% (a high-inflation country). (a) Compute p from the usual formula. What is wrong? (b) Find an arbitrage using only the stock and the risk-free asset, with cash flows in both states. (c) A 1-year call with K = 50 trades at $1.50. Show that the usual tree formula gives a meaningless price. (d) State the condition on u, d and r for a tree to be arbitrage-free, and find the range of r that would make this tree valid.",
+      "hint": "e^(0.2) = 1.2214, so 50 grows to 61.07 risk-free. Compare with 54 and 45.",
+      "steps": [
+        "(a) u = 1.08, d = 0.90, e^(0.2) = 1.2214. p = (1.2214 − 0.90)/(1.08 − 0.90) = 1.786. A probability above 1 is impossible: the tree has an arbitrage.",
+        "(b) Short the stock (+50) and invest at 20%: after 1 year you have 50e^(0.2) = $61.07. Buy back the share at 54 (profit $7.07) or at 45 (profit $16.07). Riskless profit in both states with zero cost today.",
+        "(c) Call payoffs 4 and 0. Formula: e^(−0.2)(1.786 × 4 + (−0.786) × 0) = $5.85, using a 'probability' of 1.786 and −0.786 for the two states. This number means nothing; no price for the call fixes the stock arbitrage.",
+        "(d) Need d < e^(rΔt) < u: 0.90 < e^r < 1.08, so ln 0.90 < r < ln 1.08, which is −10.5% < r < 7.70%. The safe asset must grow by less than the stock's up move and more than its down move."
+      ],
+      "rubric": [
+        "3: p computed and the problem identified",
+        "4: arbitrage with both states",
+        "2: why the call price is meaningless",
+        "4: no-arbitrage condition and range of r"
+      ],
+      "reading": "Hull: Binomial trees (no-arbitrage argument, risk-neutral probability)."
+    },
+    {
+      "title": "Is a simple Wiener process a good model for an interest rate?",
+      "points": 12,
+      "lesson": 36,
+      "source": "Mixed Ch 14 · Twist: the variable is an interest rate, so you must judge the model, solve for a drift, and use Itô on a bond-like function.",
+      "words": "A generalized Wiener process dx = a dt + b dz can go below zero with some probability. For a stock price that is impossible in real life, which is why stocks use geometric Brownian motion. For interest rates it is possible but usually unlikely, so the probability of going negative tells you if the model is reasonable.",
+      "warmup": "dx = 0 dt + 0.01 dz, start at 0.02, 1 year: P(x < 0) = N(−0.02/0.01) = N(−2) = 2.3%.",
+      "question": "A short-term interest rate follows dr = 0.001 dt + 0.01 dz, r measured as a decimal per year, time in years. Today r = 3%. (a) What is the probability that r is negative in 5 years? (b) What drift a would make this probability at most 1%? (c) Use Itô's lemma to find the process for G = e^(−2r) (the price of a $1 payment in 2 years if the rate stayed at r). (d) Suggest a change to the model that keeps r positive, and say what you would give up.",
+      "hint": "r₅ ~ N(0.03 + 5a, 0.01² × 5). For (c), G_r = −2G, G_rr = 4G.",
+      "steps": [
+        "(a) r₅ has mean 0.03 + 0.005 = 0.035 and sd 0.01√5 = 0.02236. P(r₅ < 0) = N(−0.035/0.02236) = N(−1.565) = 5.9%.",
+        "(b) Need (0.03 + 5a)/0.02236 ≥ 2.326, so 0.03 + 5a ≥ 0.0520 and a ≥ 0.0044 (0.44% per year).",
+        "(c) dG = (−2G × 0.001 + ½ × 4G × 0.0001)dt + (−2G × 0.01)dz = −0.0018G dt − 0.02G dz.",
+        "(d) Make the volatility proportional to r, e.g. dr = a·r dt + b·r dz (like a stock), so r can never hit zero. You give up normally distributed rates and the simple closed-form probabilities, and you rule out negative rates, which have happened in Europe and Japan."
+      ],
+      "rubric": [
+        "3: probability negative",
+        "3: drift solved backwards",
+        "3: Itô for e^(−2r)",
+        "3: model change and trade-off"
+      ],
+      "reading": "Hull: Wiener processes and Itô's lemma (generalized Wiener process, Itô's lemma). Hull's interest-rate models chapter covers this further."
+    },
+    {
+      "title": "Gamma-vega neutral, and when the answer explodes",
+      "points": 13,
+      "lesson": 26,
+      "source": "Mixed Ch 19 · Twist: you solve two Greek equations together, then change one input and get huge, unstable positions you must explain.",
+      "words": "To set two Greeks (gamma and vega) to zero you need two different traded options, and you solve two equations. Shares then fix delta, since shares have no gamma or vega. If the two options have nearly proportional Greeks, the equations are almost the same, and the solution needs huge offsetting positions.",
+      "warmup": "Gamma −10, one option with gamma 0.5: buy 20. Two Greeks need two options.",
+      "question": "A book is delta neutral with gamma −5,000 and vega −8,000. Option 1 has delta 0.6, gamma 0.5, vega 2.0. Option 2 has delta 0.5, gamma 0.8, vega 1.2. (a) How many of each option make the book gamma and vega neutral? (b) How many shares then make it delta neutral? (c) Suppose instead option 2's vega were 3.0. Solve again. (d) Explain why the answer in (c) is so extreme and why a trader would not do it.",
+      "hint": "0.5w₁ + 0.8w₂ = 5,000 and 2.0w₁ + 1.2w₂ = 8,000. Multiply the first equation by 4 and subtract.",
+      "steps": [
+        "(a) From 2w₁ + 3.2w₂ = 20,000 minus 2w₁ + 1.2w₂ = 8,000: 2w₂ = 12,000, so w₂ = 6,000. Then w₁ = (5,000 − 4,800)/0.5 = 400. Buy 400 of option 1 and 6,000 of option 2.",
+        "(b) Delta added = 400 × 0.6 + 6,000 × 0.5 = 3,240. Sell 3,240 shares.",
+        "(c) 0.5w₁ + 0.8w₂ = 5,000 and 2w₁ + 3.0w₂ = 8,000. From the first, w₁ = 10,000 − 1.6w₂. Then 20,000 − 3.2w₂ + 3.0w₂ = 8,000, so w₂ = 60,000 and w₁ = −86,000.",
+        "(d) Option 2's gamma-to-vega ratio (0.8 : 3.0) is now almost the same as option 1's (0.5 : 2.0), so the two options are nearly the same hedge. Telling them apart needs huge opposite positions (sell 86,000, buy 60,000). Small errors in the Greeks would then cause large losses, and trading costs would be enormous. Pick hedging options with clearly different gamma-to-vega ratios (for example different maturities)."
+      ],
+      "rubric": [
+        "4: both option quantities",
+        "2: shares for delta",
+        "4: second solution",
+        "3: why it is unstable"
+      ],
+      "reading": "Hull: The Greek letters (making a portfolio gamma and vega neutral)."
     }
   ],
   "valuation": [
