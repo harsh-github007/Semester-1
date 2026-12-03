@@ -44,9 +44,19 @@ table.mt{border-collapse:collapse;width:100%;font-size:15px}table.mt td,table.mt
 <tr><td>19 Greek letters</td><td>All of Chapter 18's numerical problems, especially the gamma-neutral and delta-hedging ones</td><td>Delta hedging, gamma/vega neutral, theta and the BSM relation, portfolio insurance</td></tr>
 </tbody></table></div>
 <p class="small">Hull's end-of-chapter answers are in his separate solutions manual, which is not in your pack. Check your numbers with the calculators in each lesson.</p></section>
+<section class="first-idea" id="twists"><h2>New (Dec 3): your professor will ask questions you have not seen</h2>
+<p>Prof. Gupta wrote that final questions will <b>not</b> come from the textbook or the assignments. She is testing whether you understand the ideas well enough to handle a new question. So drilling book problems is not enough on its own. <b>Papers D and E</b> are built for this: every question is original and has one twist you will not find in the book.</p>
+<div class="tablewrap"><table class="mt"><thead><tr><th>Kind of twist</th><th>What it looks like</th><th>Practice it in</th></tr></thead><tbody>
+<tr><td>Solve backwards</td><td>The answer you normally find is given; find an input instead (a dividend, a rate, σ, a starting value, a strike)</td><td>D1, D3, D4, E2, E4</td></tr>
+<tr><td>Familiar tool, new place</td><td>Itô on a company's cash or an exchange rate; a hedge with futures instead of shares</td><td>D3, D5, E3</td></tr>
+<tr><td>A rule bends</td><td>A path-dependent payoff on a tree; a call with negative delta; American instead of European</td><td>D1, D2, E1</td></tr>
+<tr><td>Explain why</td><td>Why μ does not matter, why mean ≠ median, which argument survives a dividend</td><td>Every question has one</td></tr>
+<tr><td>Combine pieces</td><td>Greeks given in a table; add them up for a scenario, then hedge the biggest risk</td><td>E5</td></tr>
+</tbody></table></div>
+<p><b>Five steps for any unseen question:</b> (1) write down what is given and what is asked, with units; (2) name the chapter idea it is really about (parity, risk-neutral pricing, Itô, BSM, Greeks); (3) write that formula and see which letter is unknown; (4) solve; (5) sanity check: is the sign right, is the option worth at least its floor, does parity hold?</p></section>
 <section class="first-idea"><h2>Practice papers</h2>
-<p>Each paper has 5 questions, one per chapter, 8 points each, the same format as your midterm. Do <b>Paper A</b> first with the help on, then <b>Paper B</b> in exam mode with the 120-minute timer. <b>Paper C</b> copies the style of the textbook exercises your midterm was built from (see below) and is the hardest: do it last, timed.</p>
-<div class="paper-switch"><a class="btn" href="derivatives-final-chapters.html?paper=A#papers" id="pA">Paper A</a><a class="btn" href="derivatives-final-chapters.html?paper=B#papers" id="pB">Paper B</a><a class="btn" href="derivatives-final-chapters.html?paper=C#papers" id="pC">Paper C: textbook-exercise style</a></div></section>
+<p>Each paper has 5 questions, one per chapter, 8 points each, the same format as your midterm. Do <b>Paper A</b> first with the help on, then <b>Paper B</b> in exam mode with the 120-minute timer. <b>Paper C</b> copies the style of the textbook exercises your midterm was built from. <b>Papers D and E</b> are closest to what your professor said the final will be: unseen questions, each with a twist. Do them last, timed, with the help hidden.</p>
+<div class="paper-switch"><a class="btn" href="derivatives-final-chapters.html?paper=A#papers" id="pA">Paper A</a><a class="btn" href="derivatives-final-chapters.html?paper=B#papers" id="pB">Paper B</a><a class="btn" href="derivatives-final-chapters.html?paper=C#papers" id="pC">Paper C: textbook-exercise style</a><a class="btn" href="derivatives-final-chapters.html?paper=D#papers" id="pD">Paper D: twist questions</a><a class="btn" href="derivatives-final-chapters.html?paper=E#papers" id="pE">Paper E: twist questions</a></div></section>
 
 <div id="papers"></div>
 <div class="actions"><label>Practice mode <select id="practice-mode" class="field"><option value="learn">Learn with warm-ups</option><option value="exam">Exam practice: hide help</option></select></label><button class="btn" id="timer-start">Start 120-minute practice</button><button class="btn" id="timer-pause" disabled>Pause timer</button><button class="btn" id="print">Print questions</button></div>
@@ -54,7 +64,7 @@ table.mt{border-collapse:collapse;width:100%;font-size:15px}table.mt td,table.mt
 <nav aria-label="Practice questions" id="question-links" class="actions"></nav><div id="practice-questions"></div>
 <section class="first-idea"><h2>Your self-assessment</h2><p id="practice-total" role="status"></p><p>For each missed step, write what went wrong and redo the problem with one input changed. Answers and marks are saved on this browser only.</p></section>
 </main><footer class="appfooter"><span id="connection"></span><span id="save-status" role="status">Keep your instructor's instructions as the authority on final scope.</span></footer>
-<script src="assets/config.js"></script><script src="assets/common.js"></script><script src="assets/lessons.js"></script><script src="assets/derivatives-chapters-data.js"></script>
+<script src="assets/config.js"></script><script src="assets/common.js"></script><script src="assets/lessons.js"></script><script src="assets/derivatives-chapters-data.js"></script><script src="assets/derivatives-twist-data.js"></script>
 <script>
 const CHAPTERS=[
  ['Chapter 11','Properties of stock options','No model needed: no-arbitrage gives floors, ceilings, put-call parity and early-exercise rules.',[35,21],
@@ -74,7 +84,7 @@ const CHAPTERS=[
   ['Shares needed to delta hedge a book of calls or puts','Rebalancing after a move (gamma) and its cost','Gamma- and vega-neutral with two traded options, then delta with stock','Sign of theta and gamma for long vs short options']]
 ];
 document.getElementById('chapters').innerHTML=CHAPTERS.map(([n,t,idea,ids,f,types])=>`<article class="chap"><span class="tag">${n}</span><h3>${t}</h3><p>${idea}</p><pre>${f}</pre><p><b>Question types</b></p><ul>${types.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">Lessons: ${ids.map(id=>`<a href='${lessonLink(id)}'>${RAW[id].title}</a>`).join(' · ')}</p></article>`).join('');
-const PAPER=['A','B','C'].includes(new URLSearchParams(location.search).get('paper'))?new URLSearchParams(location.search).get('paper'):'A';
+const PAPER=['A','B','C','D','E'].includes(new URLSearchParams(location.search).get('paper'))?new URLSearchParams(location.search).get('paper'):'A';
 document.getElementById('p'+PAPER).setAttribute('aria-current','page');
 document.getElementById('papers').innerHTML=`<h2>Paper ${PAPER}</h2>`;
 const PRACTICE_KEY='fsb-chapfinal-'+PAPER.toLowerCase();const PRACTICE=CHAPTER_FINAL[PAPER];
