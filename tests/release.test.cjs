@@ -5,11 +5,18 @@ test('each mock has 100 points and a complete beginner/solution/marking path',()
 });
 test('mock numerical answers independently match the worked solutions',()=>{
  const close=(a,b)=>assert.ok(Math.abs(a-b)<.005,`${a} != ${b}`);
- close((100-2*Math.exp(-.025))*Math.exp(.05),103.0765);
- const k=(1-.85)/(.96+.91+.85);close((1-.80-k*(.95+.88+.80))*1e6,54963.2353);
- const q=(1.05-.8)/(1.2-.8),u=(1-q)*9/1.05,d=(q*9+(1-q)*41)/1.05;
- close((q*u+(1-q)*Math.max(25,d))/1.05,10.8418);close((q*u+(1-q)*d)/1.05,9.0561);
- close(100*.63683-100*.951229*.55962,10.45);close(100*Math.exp(-.09),91.39);
+ // Derivatives mock (twist rewrite, Dec 3 2026)
+ const N=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI),p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>=0?1-p:p};
+ const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI),c2=(a,b,e=.01)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+ const bs=(S,K,r,s,T)=>{const d1=(Math.log(S/K)+(r+s*s/2)*T)/(s*Math.sqrt(T)),d2=d1-s*Math.sqrt(T);return{c:S*N(d1)-K*Math.exp(-r*T)*N(d2),p:K*Math.exp(-r*T)*N(-d2)-S*N(-d1),d1,d2}};
+ c2(bs(30,50,.08,.2,1).p,16.20);
+ {const u=Math.exp(.2*Math.sqrt(.5)),d=1/u,p=(Math.exp(.025)-d)/(u-d),g=Math.exp(-.025),fu=g*p*(100*u*u-100);c2(g*p*fu,9.54);c2(fu/(100*u-100*d),.622,.001);c2(1/((100*u*u-100*d*d)/2),.0349,.0005);}
+ c2(50*Math.exp(.05),52.56);c2(N(-.125),.450,.001);
+ {const K=80*Math.exp(.0425),o=bs(80,K,.04,.3,.5);c2(K,83.47);c2(o.c,5.96);c2(o.p,7.78);c2(N(o.d2),.416,.001);}
+ {const o=bs(60,60,.03,.25,.25),G=phi(o.d1)/(60*.25*.5),th=(-60*phi(o.d1)*.25-.03*60*Math.exp(-.0075)*N(o.d2))/365;c2(G,.0528,.0005);c2(th,-.0187,.0005);c2(Math.sqrt(-2*th/G),.84);c2(60*.25*Math.sqrt(1/365),.785,.001);}
+ c2((Math.exp(.2)-.9)/.18,1.786,.001);c2(50*Math.exp(.2),61.07);c2(Math.log(1.08),.0770,.0005);
+ c2(N(-.035/(.01*Math.sqrt(5))),.059,.001);c2((2.326*.01*Math.sqrt(5)-.03)/5,.0044,.0001);
+ assert.deepEqual([(5000-.8*6000)/.5,6000],[400,6000]);c2(.5*-86000+.8*60000,5000);c2(2*-86000+3*60000,8000);
  close(((100-5/1.04)/105)**(-.5)-1,.0502525);
  close((15-.01*(.5*(-15)*(-20)+.5*15*20))/1.05,11.4286);
  assert.deepEqual([[3,0],[2,4]].map(a=>[[3,0],[2,4]].map(b=>a.reduce((s,v,i)=>s+v*b[i],0))),[[9,6],[6,20]]);

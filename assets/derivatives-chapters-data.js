@@ -1,384 +1,349 @@
 /* Original final-exam practice for Hull Ch 11, 13, 14, 15 and 19 (scope from Ansh, Nov 25 2026).
-   Three papers (A, B, C) in the Oct 17 midterm format (5 questions × 8 points, 2 hours), pitched harder. Not an official exam. */
+   Rewritten Dec 3 2026: Prof. Gupta said the final uses unseen conceptual questions, not textbook or
+   assignment problems, so every question in Papers A, B and C now has one twist (solve backwards,
+   a rule that flips, a familiar tool in a new place, or an "explain why").
+   Same format as the Oct 17 midterm (5 questions × 8 points, 2 hours). Not an official exam.
+   Papers D and E are in derivatives-twist-data.js. Numbers are checked in tests/chapters.test.cjs. */
 const CHAPTER_FINAL = {
  "A": [
   {
-   "title": "Catch a call priced below its floor",
+   "title": "Catch a call spread that is too wide",
    "points": 8,
    "lesson": 35,
-   "source": "Hull Ch 11 · Properties of stock options. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "A lower bound is the least an option can cost without free money. A dividend paid before expiry belongs to the shareholder, not the call holder, so it lowers the call's floor. Shorting a stock means you must pay any dividend to the lender.",
-   "warmup": "No dividends: S = 50, K = 45, r = 6%, T = 0.5. Floor = 50 − 45e^(−0.03) = 50 − 43.67 = $6.33.",
-   "question": "A stock trades at $50. It pays a $1.20 dividend in 3 months. The continuously compounded risk-free rate is 6%. A 6-month European call with strike $45 is quoted at $5.00. (a) Find the no-arbitrage lower bound for the call. (b) Show an arbitrage and its minimum profit at expiry, with every cash flow. (c) Could exercising an American version of this call just before the dividend ever be optimal? (d) What is the lower bound of a 6-month European put with the same strike?",
-   "hint": "Floor = S − PV(dividend) − PV(strike). For (b) the call is too cheap, so buy it and short the stock. For (c) compare the dividend with the interest lost by paying K early.",
+   "source": "Hull Ch 11 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "A call with a lower strike is worth more, because you pay less to buy the stock. But it cannot be worth more by more than the strike gap (in today's money), because at expiry the two payoffs never differ by more than K2 − K1.",
+   "warmup": "Calls with strikes 40 and 45, r = 0. Whatever happens, the K = 40 call pays at most $5 more than the K = 45 call. So c(40) − c(45) can be at most $5.",
+   "question": "A non-dividend stock trades at $60 and the continuously compounded risk-free rate is 5%. One-year European calls on the stock trade at $9.00 (strike $55) and $3.80 (strike $60). Each call is above its own no-arbitrage lower bound. Find the minimum riskless profit per share, at expiry, that a trader can lock in with these two calls and the risk-free asset.",
+   "hint": "At expiry, c(55) − c(60) is between 0 and 5. So today c(55) − c(60) ≤ 5e^(−0.05). Sell the rich spread.",
    "steps": [
-    "PV(dividend) = 1.20e^(−0.06×0.25) = $1.1821. PV(strike) = 45e^(−0.06×0.5) = $43.6700.",
-    "(a) Lower bound c ≥ 50 − 1.1821 − 43.6700 = $5.1478. The $5.00 quote is $0.1478 too cheap.",
-    "(b) Today: buy the call (−5.00), short one share (+50.00). Keep $1.1821 aside for the dividend you owe at 3 months, and invest the remaining $43.8179 for 6 months. Net cash today = 0.",
-    "At 6 months the investment is worth 43.8179e^(0.03) = $45.1523. If S_T > 45, exercise the call, pay $45, close the short: profit $0.1523. If S_T ≤ 45, buy the share at S_T: profit 45.1523 − S_T ≥ $0.1523. Minimum profit = 0.1478e^(0.03) = $0.1523 per share.",
-    "(c) Interest lost by paying K at 3 months instead of 6 = 45(1 − e^(−0.06×0.25)) = $0.6700. The dividend $1.20 > $0.67, so early exercise just before the ex-dividend date can be optimal (not guaranteed).",
-    "(d) Put floor = PV(K) + PV(D) − S = 43.6700 + 1.1821 − 50 = −5.15 < 0, so the bound is just $0."
+    "Single bounds: 60 − 55e^(−0.05) = 7.68 < 9.00 and 60 − 60e^(−0.05) = 2.93 < 3.80. Neither call alone is mispriced.",
+    "The spread c(55) − c(60) pays at most 60 − 55 = 5 at expiry, so today it can cost at most 5e^(−0.05) = $4.756. Market spread = 9.00 − 3.80 = $5.20. Too wide.",
+    "Sell the 55 call, buy the 60 call, invest $5.20 at 5%: worth 5.20e^(0.05) = $5.4666 in a year.",
+    "Worst case (S_T ≥ 60) you pay 5 on the spread. Minimum profit = 5.4666 − 5 = $0.47 per share."
    ],
    "rubric": [
-    "2: both present values and the call bound",
-    "3: arbitrage trades with cash today and at expiry in both cases",
-    "2: dividend early-exercise test with the right comparison",
-    "1: put bound, including the floor at zero"
+    "2: recognise single bounds hold but the spread bound fails",
+    "3: correct trades",
+    "3: minimum profit $0.47"
    ],
-   "reading": "Hull: Properties of stock options (lower bounds with dividends; early exercise)."
+   "reading": "Hull: Properties of stock options (effect of strike, bounds). Hull's trading-strategies chapter shows the bull spread payoff."
   },
   {
-   "title": "Price an American put on a two-step tree",
+   "title": "Find the volatility hidden in a one-step tree",
    "points": 8,
    "lesson": 15,
-   "source": "Hull Ch 13 · Binomial trees. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "With u = e^(σ√Δt) and d = 1/u (the Cox–Ross–Rubinstein tree), volatility sets the step sizes. American means you can exercise at any node, so at each node take the larger of holding and exercising.",
-   "warmup": "One step, S = 50, u = 1.2, d = 0.8, r = 0 (so p = 0.5), K = 52 put: payoffs 0 and 12, value = 0.5 × 12 = $6.",
-   "question": "A non-dividend stock is $50, volatility is 30% a year and the continuously compounded risk-free rate is 5%. Use a two-step Cox–Ross–Rubinstein tree (u = e^(σ√Δt), d = 1/u) to value a 1-year put with strike $52. (a) Value the European put. (b) Value the American put and say at which node(s) early exercise happens. (c) What is the early-exercise premium? (d) How many shares should a seller of one American put trade at time 0 to delta hedge?",
-   "hint": "Δt = 0.5. Find u, d and p first. Work back from the end; for the American put compare hold value with K − S at every node, including today.",
+   "source": "Hull Ch 13 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "In a Cox–Ross–Rubinstein tree, u = e^(σ√Δt) and d = 1/u. A bigger σ means a wider tree and a more valuable option. So if you know the option price you can work back to σ. That σ is the tree's 'implied volatility'.",
+   "warmup": "S = 100, u = 1.2, d = 1/1.2, r = 0. p = (1 − d)/(u − d) = 1/(u + 1) = 0.4545. A K = 100 call pays 20 or 0: value 0.4545 × 20 = $9.09.",
+   "question": "A non-dividend stock is $100. Over the next 3 months it will either rise by a factor u or fall by a factor d = 1/u. The risk-free rate is 0. A 3-month European call with strike $100 trades at $6.00. Using this one-step tree, what should a 3-month European call with strike $105 on the same stock cost?",
+   "hint": "With r = 0 and d = 1/u, p = 1/(u + 1). Use the $6.00 price to find u first.",
    "steps": [
-    "Δt = 0.5, u = e^(0.30×√0.5) = 1.2363, d = 1/u = 0.8089, growth a = e^(0.05×0.5) = 1.0253. p = (1.0253 − 0.8089)/(1.2363 − 0.8089) = 0.5064.",
-    "Stock nodes: today 50; after 6 months 61.8156 or 40.4429; after a year 76.4233, 50.0000 or 32.7126. Put payoffs at expiry: 0, 2.0000, 19.2874.",
-    "European: up node e^(−0.025)(0.5064×0 + 0.4936×2) = 0.9628; down node e^(−0.025)(0.5064×2 + 0.4936×19.2874) = 10.2732; today e^(−0.025)(0.5064×0.9628 + 0.4936×10.2732) = $5.4213.",
-    "American: down node hold 10.2732 vs exercise 52 − 40.4429 = 11.5571 → exercise early, value 11.5571. Up node: hold 0.9628 (exercise is worthless).",
-    "Today: e^(−0.025)(0.5064×0.9628 + 0.4936×11.5571) = $6.0394. Exercising today gives only $2, so hold. (b) American put = $6.04 with early exercise at the down node.",
-    "(c) Early-exercise premium = 6.0394 − 5.4213 = $0.6181.",
-    "(d) Put delta = (0.9628 − 11.5571)/(61.8156 − 40.4429) = −0.4957. The put seller is long 0.4957 delta, so they short 0.4957 shares per put."
+    "With r = 0: p = (1 − d)/(u − d) = 1/(u + 1).",
+    "K = 100 call: 100(u − 1)/(u + 1) = 6, so u = 1.06/0.94 = 1.1277 (σ = ln u/√0.25 = 24.0% a year) and p = 0.47.",
+    "K = 105 call pays 112.77 − 105 = 7.77 in the up state, 0 in the down state.",
+    "Price = 0.47 × 7.77 = $3.65."
    ],
    "rubric": [
-    "2: u, d, p correct",
-    "2: European value by backward induction",
-    "2: American node check and value",
-    "1: premium",
-    "1: delta and the correct hedge direction"
+    "2: p in terms of u",
+    "3: u solved backwards from the $6 price",
+    "3: K = 105 call price $3.65"
    ],
-   "reading": "Hull: Binomial trees (American options, delta, matching volatility with u and d)."
+   "reading": "Hull: Binomial trees (matching volatility with u and d, risk-neutral valuation)."
   },
   {
-   "title": "Use Itô to describe a stock and its square",
+   "title": "Why the average stock return isn't the typical return",
    "points": 8,
    "lesson": 36,
-   "source": "Hull Ch 14 · Wiener processes and Itô's lemma. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "Geometric Brownian motion: dS = μS dt + σS dz. Itô's lemma adds ½ × (second derivative) × σ²S² to the drift of any function G(S,t). ln S_T is normal, so S_T is lognormal.",
-   "warmup": "If ln S_T ~ N(4, 0.1²), a 95% range for S_T is e^(4 ± 0.196) = 44.7 to 66.3.",
-   "question": "A stock price is $40 and follows geometric Brownian motion with expected return 16% and volatility 30% a year. (a) Give the distribution of ln S_T after 6 months. (b) Find a 95% confidence interval for S_T and the expected price E[S_T]. (c) What is the real-world probability that S_T > $45? (d) Use Itô's lemma to find the process followed by G = S². Is G also a geometric Brownian motion?",
-   "hint": "Mean of ln S_T = ln S0 + (μ − σ²/2)T; sd = σ√T. For (d): G_S = 2S, G_SS = 2, G_t = 0.",
+   "source": "Hull Ch 14 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "If dS = μS dt + σS dz, then Itô gives d ln S = (μ − σ²/2)dt + σ dz. So S's expected value grows at μ, but ln S (and the median price) grows only at μ − σ²/2. Volatility drags the typical outcome down.",
+   "warmup": "μ = 10%, σ = 20%: ln S grows at 10% − 2% = 8% a year. After 1 year from $100, median price = 100e^(0.08) = $108.33 and expected price = 100e^(0.10) = $110.52.",
+   "question": "A stock is $100 and follows geometric Brownian motion with expected return 12% a year and volatility 30% a year. What is the probability that the stock is below $100 after 10 years?",
+   "hint": "G = ln S: G_S = 1/S, G_SS = −1/S², G_t = 0. After 10 years, ln S_T is normal with mean ln 100 + (μ − σ²/2) × 10 and standard deviation σ√10.",
    "steps": [
-    "ln 40 = 3.6889. Drift of ln S = 0.16 − 0.09/2 = 0.115 a year; over 0.5 year: 0.0575. sd = 0.30√0.5 = 0.2121.",
-    "(a) ln S_T ~ N(3.7464, 0.2121²).",
-    "(b) 95% interval: e^(3.7464 − 1.96×0.2121) = $27.96 to e^(3.7464 + 1.96×0.2121) = $64.21. E[S_T] = 40e^(0.16×0.5) = $43.33.",
-    "(c) P(S_T > 45) = P(ln S_T > ln 45) = N((3.7464 − 3.8067)/0.2121) = N(−0.2842) = 0.3881, about 38.8%.",
-    "(d) dG = (2S·μS + ½·2·σ²S²)dt + 2S·σS dz = (2μ + σ²)G dt + 2σG dz = 0.41G dt + 0.60G dz.",
-    "Drift and volatility are both proportional to G, so yes: S² is also a geometric Brownian motion, with expected growth 41% a year and volatility 60%."
+    "Itô: d ln S = (μ − σ²/2)dt + σ dz = 0.075 dt + 0.30 dz.",
+    "After 10 years ln S₁₀ − ln 100 ~ N(0.75, 0.09 × 10), sd = 0.9487.",
+    "P(S₁₀ < 100) = N(−0.75/0.9487) = N(−0.79) = 21.5%.",
+    "Note: E[S₁₀] = 100e^(1.2) = $332 but the median is only 100e^(0.75) = $212. The volatility drag σ²/2 = 4.5% a year is why the chance of a loss is still about 1 in 5."
    ],
    "rubric": [
-    "2: mean and sd of ln S_T",
-    "2: interval built on ln S and expected value",
-    "2: probability with the right z-score",
-    "2: Itô derivatives, result and GBM conclusion"
+    "3: drift of ln S is μ − σ²/2",
+    "2: distribution after 10 years",
+    "3: probability 21.5%"
    ],
-   "reading": "Hull: Wiener processes and Itô's lemma; the lognormal property (start of the BSM chapter)."
+   "reading": "Hull: Wiener processes and Itô's lemma (the lognormal property); Black-Scholes-Merton chapter (expected return)."
   },
   {
-   "title": "Price both options on a dividend stock with BSM",
+   "title": "Find the implied volatility with only two BSM calculations",
    "points": 8,
    "lesson": 16,
-   "source": "Hull Ch 15 · The Black–Scholes–Merton model. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "For known cash dividends, Black–Scholes uses the stock price minus the present value of the dividends paid before expiry. N(d2) is the risk-neutral probability the call finishes in the money.",
-   "warmup": "No dividend: S = 42, K = 40, r = 10%, σ = 20%, T = 0.5 gives call $4.76 (Hull's example).",
-   "question": "A stock is $60. Dividends of $1.50 are expected in 2 months and in 5 months. The risk-free rate is 4% (continuous), volatility is 28%, and European options with strike $58 expire in 9 months. (a) Price the call and the put with Black–Scholes–Merton. (b) Check your answers with put-call parity. (c) What is the risk-neutral probability that the call is exercised? (d) Explain in one sentence why the stock's expected return does not appear.",
-   "hint": "Adjusted stock S* = 60 − 1.50e^(−0.04×2/12) − 1.50e^(−0.04×5/12). Then use the usual d1, d2 with S*.",
+   "source": "Hull Ch 15 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "Implied volatility is the σ that makes BSM equal the market price. There is no formula for it, but you can guess, see if the price is too high or low, and adjust. Vega (how much the price moves per unit of σ) tells you how far to adjust.",
+   "warmup": "If a call is worth $5 at σ = 20% and its vega is 25 (dollars per 1.00 of σ), then a price of $6 needs about σ = 0.20 + 1/25 = 24%.",
+   "question": "A non-dividend stock is $100 and the continuously compounded risk-free rate is 5%. A 6-month European call with strike $100 trades at $8.00. Starting from σ = 20% and taking one Newton step using vega, estimate the implied volatility of a 6-month European put with strike $100 on the same stock.",
+   "hint": "Price the call at 20%, find vega = S√T·φ(d1), step σ₁ = σ₀ + (8 − model)/vega. Then think about what put-call parity says about the put.",
    "steps": [
-    "PV of dividends = 1.4900 + 1.4752 = $2.9652. S* = 60 − 2.9652 = $57.0348. PV(K) = 58e^(−0.03) = $56.2858.",
-    "σ√T = 0.28√0.75 = 0.2425. d1 = [ln(57.0348/58) + (0.04 + 0.0392)×0.75]/0.2425 = (−0.01678 + 0.0594)/0.2425 = 0.1758. d2 = 0.1758 − 0.2425 = −0.0667.",
-    "N(d1) = 0.5698, N(d2) = 0.4734. Call = 57.0348×0.5698 − 56.2858×0.4734 = $5.85.",
-    "Put = 56.2858×N(0.0667) − 57.0348×N(−0.1758) = 56.2858×0.5266 − 57.0348×0.4302 = $5.10.",
-    "(b) c + PV(K) = 5.8504 + 56.2858 = 62.1362; p + S* = 5.1014 + 57.0348 = 62.1362. Parity holds (with S* in place of S0).",
-    "(c) Risk-neutral exercise probability = N(d2) = 0.4734, about 47%.",
-    "(d) The option can be hedged with the stock, so its price depends only on no-arbitrage (risk-neutral valuation); μ cancels out of the hedged portfolio."
+    "At σ = 20%: d1 = 0.035/0.1414 = 0.2475, d2 = 0.1061, c = $6.89 (below $8, so implied vol > 20%).",
+    "Vega = 100 × 0.7071 × φ(0.2475) = 100 × 0.7071 × 0.3869 = 27.36.",
+    "σ₁ = 0.20 + (8.00 − 6.89)/27.36 = 24.06% (exact 24.05%).",
+    "Put-call parity holds for every σ, so the put with the same K and T has the same implied volatility: about 24.1%. (Put price = 8.00 − 100 + 100e^(−0.025) = $5.53.)"
    ],
    "rubric": [
-    "2: dividend adjustment",
-    "2: d1, d2 and N values",
-    "2: call and put prices",
-    "1: parity check",
-    "1: N(d2) and why μ is absent"
+    "2: BSM price at 20%",
+    "3: vega and Newton step",
+    "3: put implied vol equals call implied vol, via parity"
    ],
-   "reading": "Hull: The Black–Scholes–Merton model (dividends; risk-neutral valuation)."
+   "reading": "Hull: The Black-Scholes-Merton model (implied volatilities); The Greek letters (vega)."
   },
   {
-   "title": "Make a book delta-, gamma- and vega-neutral",
+   "title": "Hedge sold puts using calls, not shares",
    "points": 8,
    "lesson": 26,
-   "source": "Hull Ch 19 · The Greek letters. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "Stock has delta 1 and zero gamma and vega, so it can only fix delta. To fix gamma and vega you need traded options; solve two equations for the two option positions, then fix delta with stock last.",
-   "warmup": "Book gamma −300; a traded option has gamma 1.5. Buy 300/1.5 = 200 options to make gamma zero.",
-   "question": "A delta-neutral options book has gamma −3,000 and vega −9,000. Two traded options are available. Option 1: delta 0.55, gamma 0.6, vega 2.5. Option 2: delta 0.45, gamma 1.0, vega 1.5. (a) Before any new hedge, estimate the book's change in value if the stock jumps by $2. (b) Find positions in the two options that make the book gamma-neutral and vega-neutral. (c) What stock trade then restores delta neutrality?",
-   "hint": "For a delta-neutral book, ΔΠ ≈ ½Γ(ΔS)². For (b) solve 0.6w1 + 1.0w2 = 3,000 and 2.5w1 + 1.5w2 = 9,000.",
+   "source": "Hull Ch 19 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "To be delta neutral you need the total delta to be 0. Normally you use shares (delta 1). Any traded instrument with a known delta works: you just need more units when its delta is smaller.",
+   "warmup": "Position delta −300. A call with delta 0.6: buy 300/0.6 = 500 calls.",
+   "question": "A dealer has sold 1,000 European puts with strike $50 on a non-dividend stock trading at $50 (r = 5%, σ = 25%, 6 months to expiry). The dealer cannot trade the stock, so it makes the position delta neutral using 6-month European calls with strike $55. What is the gamma of the dealer's position after the hedge?",
+   "hint": "First decide whether the dealer must buy or sell the calls. Short puts have positive delta.",
    "steps": [
-    "(a) ΔΠ ≈ ½ × (−3,000) × 2² = −$6,000. A short-gamma book loses on big moves either way.",
-    "(b) Gamma: 0.6w1 + 1.0w2 = 3,000 → w2 = 3,000 − 0.6w1.",
-    "Vega: 2.5w1 + 1.5(3,000 − 0.6w1) = 9,000 → 1.6w1 = 4,500 → w1 = 2,812.5; w2 = 3,000 − 1,687.5 = 1,312.5. Buy 2,812.5 of Option 1 and 1,312.5 of Option 2.",
-    "Check: gamma 0.6×2,812.5 + 1.0×1,312.5 = 3,000 ✓; vega 2.5×2,812.5 + 1.5×1,312.5 = 9,000 ✓.",
-    "(c) New delta added = 0.55×2,812.5 + 0.45×1,312.5 = 1,546.875 + 590.625 = 2,137.5. Sell 2,137.5 shares to be delta-neutral again."
+    "Put: d1 = 0.2298, delta = N(0.2298) − 1 = −0.4091. Short 1,000 puts: delta = +409.1.",
+    "K = 55 call: d1 = −0.3093, delta = 0.3785. To offset +409.1, SELL 409.1/0.3785 = 1,081 calls.",
+    "Gamma: put 0.0440, call 0.0430 (φ(d1)/(Sσ√T)).",
+    "Position gamma = −1,000 × 0.0440 − 1,081 × 0.0430 = −90.5, about double the −44 before the hedge. Delta hedging with sold options adds gamma risk."
    ],
    "rubric": [
-    "2: gamma P&L estimate with sign",
-    "3: both equations solved",
-    "1: check",
-    "2: delta from the new options and the stock trade direction"
+    "2: position delta",
+    "3: sell (not buy) 1,081 calls",
+    "3: gamma −90.5"
    ],
-   "reading": "Hull: The Greek letters (gamma, vega, making a portfolio gamma- and vega-neutral)."
+   "reading": "Hull: The Greek letters (delta hedging, gamma)."
   }
  ],
  "B": [
   {
-   "title": "Bound an American put on a dividend stock",
+   "title": "When interest rates are negative, the early-exercise rules flip",
    "points": 8,
    "lesson": 35,
-   "source": "Hull Ch 11 · Properties of stock options. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "For American options put-call parity becomes two inequalities. With dividends: S0 − D − K ≤ C − P ≤ S0 − Ke^(−rT). Turn it around to bound P from a known C.",
-   "warmup": "No dividend, S = 20, K = 19, r = 10%, T = 1: S − K = 1 and S − Ke^(−0.1) = 2.81, so 1 ≤ C − P ≤ 2.81.",
-   "question": "An American call on a stock with strike $30 and 6 months to expiry is worth $4.20. The stock is $31 and pays a $0.50 dividend in 2 months. r = 8% (continuous). (a) Derive upper and lower bounds for the American put with the same strike and expiry. (b) Check the call price against its own lower bound. (c) A dealer quotes the American put at $3.90. Is there an arbitrage? Describe the trade.",
-   "hint": "PV(D) = 0.50e^(−0.08×2/12). Write S0 − D − K ≤ C − P ≤ S0 − Ke^(−rT), then solve for P.",
+   "source": "Hull Ch 11 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "The reason you never exercise an American call early (no dividends) is that paying K later is better than paying K now, since money earns interest. If r is negative, paying K later is worse, so that argument fails. The reverse happens for puts.",
+   "warmup": "r = +5%, T = 1, S = 100, K = 80: call floor = 100 − 80e^(−0.05) = 23.90, above the 20 you'd get by exercising. With r positive, holding beats exercising.",
+   "question": "The continuously compounded risk-free rate is −1% a year. A non-dividend stock trades at $100. A one-year American call on the stock with strike $80 is quoted at $19.50, while the matching one-year European call trades at its no-arbitrage lower bound. Find the riskless profit per call available today, and the price of the European call.",
+   "hint": "With r < 0, K·e^(−rT) is larger than K. Compare each option with what you get by exercising now.",
    "steps": [
-    "PV(D) = 0.50e^(−0.08/6) = $0.4934. PV(K) = 30e^(−0.04) = $28.8237.",
-    "S0 − D − K = 31 − 0.4934 − 30 = 0.5066. S0 − PV(K) = 31 − 28.8237 = 2.1763. So 0.5066 ≤ 4.20 − P ≤ 2.1763.",
-    "(a) 4.20 − 2.1763 ≤ P ≤ 4.20 − 0.5066 → $2.0237 ≤ P ≤ $3.6934.",
-    "(b) Call floor = S0 − D − PV(K) = 31 − 0.4934 − 28.8237 = $1.6829. 4.20 is above it, so the call price is consistent.",
-    "(c) 3.90 > 3.6934, so the put is too expensive relative to the call. Write the put, buy the call, short the stock, and invest the cash (3.90 − 4.20 + 31 = $30.70). Hull's proof of the upper bound shows this locks in a profit of at least about $0.21 in today's money, whether or not the put is exercised early."
+    "European lower bound: c ≥ 100 − 80e^(0.01) = $19.20, below the exercise value of $20. This only happens when r < 0.",
+    "So the European call at its bound is $19.20.",
+    "The American call can be exercised now for 100 − 80 = $20, so it must be worth at least $20.",
+    "Buy the American call at $19.50 and exercise immediately: riskless profit $0.50 per call. With r < 0, early exercise of a call on a non-dividend stock can be optimal (paying K now is cheaper than later)."
    ],
    "rubric": [
-    "2: both PVs",
-    "3: both put bounds",
-    "1: call floor check",
-    "2: arbitrage decision and trade"
+    "2: European bound with negative rate",
+    "1: European price",
+    "2: American must be ≥ intrinsic",
+    "3: arbitrage profit $0.50 and why"
    ],
-   "reading": "Hull: Properties of stock options (put-call relationship for American options, effect of dividends)."
+   "reading": "Hull: Properties of stock options (early exercise of calls and puts)."
   },
   {
-   "title": "Value an American put on futures",
+   "title": "An American currency call that you exercise early",
    "points": 8,
    "lesson": 15,
-   "source": "Hull Ch 13 · Binomial trees. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "A futures price needs no money to enter, so in a risk-neutral world it has zero growth: p = (1 − d)/(u − d). Everything else (backward induction, early-exercise check) is the same.",
-   "warmup": "Futures 100, u = 1.1, d = 0.9: p = (1 − 0.9)/0.2 = 0.5.",
-   "question": "A futures price is 1,200 with volatility 25% a year. r = 4% (continuous). Use a two-step tree (u = e^(σ√Δt), d = 1/u) to value a 6-month American put option on the futures with strike 1,250. (a) Find u, d and p. (b) Value the European and American puts. (c) Should the put be exercised today? (d) How many futures contracts hedge one short put at time 0?",
-   "hint": "Δt = 0.25. Remember p uses 1, not e^(rΔt). Compare hold value with 1,250 − F at each node.",
+   "source": "Hull Ch 13 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "Holding a foreign currency earns the foreign interest rate r_f, just like a stock paying a dividend yield. So in the tree the growth factor is a = e^((r − r_f)Δt). If r_f is high, holding the currency through a call loses that interest, which can make early exercise worthwhile.",
+   "warmup": "r = 2%, r_f = 8%, Δt = 0.5: a = e^(−0.03) = 0.9704. The currency is expected (risk-neutrally) to fall, because it already pays you 8%.",
+   "question": "The pound is worth $1.30. Its volatility is 15% a year, the US risk-free rate is 2% and the UK risk-free rate is 8% (both continuously compounded). Using a two-step Cox–Ross–Rubinstein tree, value a one-year American call option to buy £1 for $1.25.",
+   "hint": "Δt = 0.5, a = e^((r − r_f)Δt). Check early exercise at every node.",
    "steps": [
-    "(a) u = e^(0.25×0.5) = 1.1331, d = 0.8825, p = (1 − 0.8825)/(1.1331 − 0.8825) = 0.4688. Discount per step e^(−0.01) = 0.9900.",
-    "Futures nodes: 1,359.78 and 1,059.00 at 3 months; 1,540.83, 1,200.00, 934.56 at 6 months. Put payoffs: 0, 50.00, 315.44.",
-    "European: up node 0.9900(0.4688×0 + 0.5312×50) = 26.30; down node 0.9900(0.4688×50 + 0.5312×315.44) = 189.10; today 0.9900(0.4688×26.30 + 0.5312×189.10) = 111.66.",
-    "American: down node exercise = 1,250 − 1,059.00 = 191.00 > 189.10, so exercise early. Today 0.9900(0.4688×26.30 + 0.5312×191.00) = 112.66.",
-    "(c) Exercise today gives 1,250 − 1,200 = 50 < 112.66, so do not exercise today.",
-    "(d) Delta = (26.30 − 191.00)/(1,359.78 − 1,059.00) = −0.5476. A put seller is long 0.5476 futures-delta, so short 0.5476 futures contracts per put."
+    "u = e^(0.15√0.5) = 1.1119, d = 0.8994, a = e^(−0.03) = 0.9704, p = 0.3344.",
+    "Final prices 1.6072, 1.3000, 1.0515; payoffs 0.3572, 0.05, 0.",
+    "Up node (1.4455): hold = e^(−0.01)(0.3344 × 0.3572 + 0.6656 × 0.05) = 0.1512, exercise = 0.1955. Exercise early. Down node: 0.0166.",
+    "Today: e^(−0.01)(0.3344 × 0.1955 + 0.6656 × 0.0166) = $0.0756 (European would be $0.0610). The high UK rate acts like a dividend yield, which is why exercising the call early pays."
    ],
    "rubric": [
-    "2: p with futures growth of 1",
-    "2: European value",
-    "2: American early-exercise node and value",
-    "1: exercise-today check",
-    "1: futures hedge"
+    "2: u, d, a, p with the currency growth factor",
+    "2: final payoffs",
+    "2: early exercise at the up node",
+    "2: American value $0.0756"
    ],
-   "reading": "Hull: Binomial trees (options on futures, American options)."
+   "reading": "Hull: Binomial trees (options on currencies; American options)."
   },
   {
-   "title": "Find a shortfall probability and an Itô process",
+   "title": "Find the power of S that has no drift",
    "points": 8,
    "lesson": 36,
-   "source": "Hull Ch 14 · Wiener processes and Itô's lemma. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "In a generalized Wiener process dx = a dt + b dz, both the mean change and the variance grow in proportion to time. 'Variance 4 per quarter' means sd 2 per quarter.",
-   "warmup": "Drift 1 per year, variance 1 per year, start at 3. After 4 years: mean 7, sd 2.",
-   "question": "A company's cash position (in $ millions) follows a generalized Wiener process with drift 0.5 per quarter and variance 4.0 per quarter. Today it holds $5.0 million. (a) What is the probability the cash position is negative in 1 quarter? In 1 year? (b) How much starting cash makes the one-year probability of a negative position at most 1%? (c) Separately, a stock follows dS = μS dt + σS dz with μ = 10%, σ = 20%. Use Itô's lemma to find the process for G = 1/S.",
-   "hint": "Scale the mean and variance with the number of quarters. For (b) use N^(−1)(0.01) = −2.326. For (c): G_S = −1/S², G_SS = 2/S³.",
+   "source": "Hull Ch 14 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "For G = S^n, Itô gives dG = n[μ + (n − 1)σ²/2]G dt + nσG dz. The drift is the dt term. If you pick n to make it zero, G has no tendency to rise or fall: its expected future value equals today's value.",
+   "warmup": "n = 2, μ = 5%, σ = 20%: drift rate of S² = 2(0.05 + 0.02) = 14%. So S² grows faster than twice S's growth because of the σ² term.",
+   "question": "A stock price follows dS = 0.04S dt + 0.40S dz and is currently $64. For some power n ≠ 0, the variable G = Sⁿ has zero drift. Find n, and the expected value of G in 5 years.",
+   "hint": "Itô: dG = n[μ + (n − 1)σ²/2]G dt + nσG dz.",
    "steps": [
-    "After 1 quarter: mean 5.5, sd 2. P(x < 0) = N(−5.5/2) = N(−2.75) = 0.0030 (0.3%).",
-    "After 1 year (4 quarters): mean 5 + 4×0.5 = 7, variance 16, sd 4. P(x < 0) = N(−7/4) = N(−1.75) = 0.0401 (about 4%).",
-    "(b) Need (x0 + 2)/4 ≥ 2.326 → x0 ≥ 2.326×4 − 2 = $7.30 million.",
-    "(c) dG = (−1/S²·μS + ½·2/S³·σ²S²)dt − (1/S²)·σS dz = (−μ + σ²)G dt − σG dz.",
-    "With the numbers: dG = (−0.10 + 0.04)G dt − 0.20G dz = −0.06G dt − 0.20G dz. 1/S is also a GBM, with drift −6% (not −10%) because of the Itô term."
+    "G_S = nS^(n−1), G_SS = n(n − 1)S^(n−2). Itô: dG = n[μ + (n − 1)σ²/2]G dt + nσG dz.",
+    "Zero drift: 0.04 + (n − 1)(0.08) = 0, so n = 0.5. G = √S.",
+    "With no drift, E[G_T] = G₀ = √64 = 8 for every T, including 5 years.",
+    "Check: E[S_T^0.5] = 8·exp(0.5(0.04 − 0.08)T + 0.25 × 0.16T/2) = 8e^0 = 8. S grows 4% a year but √S does not grow at all, because √ is concave (Jensen)."
    ],
    "rubric": [
-    "3: both probabilities with correct scaling",
-    "2: required starting cash",
-    "3: Itô derivatives and final process"
+    "3: Itô for Sⁿ",
+    "3: n = 0.5",
+    "2: E[G] = 8"
    ],
-   "reading": "Hull: Wiener processes and Itô's lemma (generalized Wiener process example, Itô's lemma)."
+   "reading": "Hull: Wiener processes and Itô's lemma (Itô's lemma; end-of-chapter questions on S^n)."
   },
   {
-   "title": "Apply Black's approximation to an American call",
+   "title": "Build a call from two digital contracts",
    "points": 8,
    "lesson": 16,
-   "source": "Hull Ch 15 · The Black–Scholes–Merton model. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "Black's approximation: value European calls maturing at T and just before the last ex-dividend date; the American call is approximately the larger. First check whether early exercise could ever be optimal at each dividend.",
-   "warmup": "If D ≤ K(1 − e^(−r·gap)) at a dividend date, never exercise just before it.",
-   "question": "A stock is $50, volatility 25%, r = 6% (continuous). Dividends of $0.70 are expected in 2 months and in 5 months. Consider a 6-month American call with strike $50. (a) Show it is never optimal to exercise just before the first dividend but it might be before the second. (b) Use Black's approximation to value the call.",
-   "hint": "Gaps: 2 → 5 months is 3 months; 5 → 6 months is 1 month. For the 5-month European, subtract only the first dividend's PV.",
+   "source": "Hull Ch 15 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "An asset-or-nothing contract pays the share S_T if S_T > K. A cash-or-nothing contract pays a fixed amount if S_T > K. A call pays S_T − K when S_T > K, so call = asset-or-nothing − K × (cash-or-nothing paying $1). BSM's two terms are exactly these: S·N(d1) and K·e^(−rT)·N(d2).",
+   "warmup": "If P(S_T > K) = 0.4 in the risk-neutral world, r = 0, a contract paying $10 when S_T > K is worth 0.4 × 10 = $4.",
+   "question": "A non-dividend stock is $40, the continuously compounded risk-free rate is 6% and volatility is 35%. A 6-month contract pays S_T − 40 if S_T > 42 at expiry, and nothing otherwise. What is it worth today?",
+   "hint": "Split it: an asset-or-nothing payoff (S_T if S_T > 42) minus a cash payment of 40 if S_T > 42. Use K = 42 in d1 and d2.",
    "steps": [
-    "(a) First dividend: K(1 − e^(−0.06×3/12)) = 50(1 − e^(−0.015)) = 0.7444 > 0.70, so never exercise before it. Second: 50(1 − e^(−0.06×1/12)) = 0.2494 < 0.70, so exercise just before it might be optimal.",
-    "PVs: first dividend 0.70e^(−0.01) = 0.6930; second 0.70e^(−0.025) = 0.6827.",
-    "European to 6 months: S* = 50 − 0.6930 − 0.6827 = 48.6242. d1 = [ln(48.6242/50) + (0.06 + 0.03125)×0.5]/(0.25√0.5) = 0.1003, d2 = −0.0765. c = 48.6242×0.5399 − 48.5223×0.4695 = $3.4723.",
-    "European to 5 months: S* = 50 − 0.6930 = 49.3070, T = 5/12. d1 = 0.1491, d2 = −0.0123. c = 49.3070×0.5593 − 48.7655×0.4951 = $3.4316.",
-    "(b) Black's approximation = max(3.4723, 3.4316) = $3.47. Here holding to expiry wins: the condition in (a) only says early exercise is possible, not that it is optimal."
+    "d1 = [ln(40/42) + (0.06 + 0.06125)(0.5)]/0.2475 = 0.0478, d2 = −0.1997. N(d1) = 0.5191, N(d2) = 0.4209.",
+    "Asset-or-nothing (pays S_T if S_T > 42) = 40 × 0.5191 = $20.76.",
+    "Cash part: 40e^(−0.03) × 0.4209 = $16.34.",
+    "Value = 20.76 − 16.34 = $4.43. (An ordinary K = 42 call is $3.61; this pays $2 more whenever it pays, worth 2e^(−0.03) × 0.4209 = $0.82.)"
    ],
    "rubric": [
-    "3: both early-exercise tests",
-    "1: dividend PVs",
-    "2: European to T",
-    "1: European to the last ex-date",
-    "1: take the larger and interpret"
+    "2: d1, d2 with the trigger 42",
+    "2: asset-or-nothing part",
+    "2: cash part",
+    "2: value $4.43"
    ],
-   "reading": "Hull: The Black–Scholes–Merton model (American call options, Black's approximation)."
+   "reading": "Hull: The Black-Scholes-Merton model (risk-neutral valuation; understanding N(d1) and N(d2)). Hull's exotic options chapter defines binary and gap options."
   },
   {
-   "title": "Hedge a short put book and check theta",
+   "title": "Insure a stock portfolio by selling shares",
    "points": 8,
    "lesson": 26,
-   "source": "Hull Ch 19 · The Greek letters. Harder than the Oct 17 midterm: several linked parts and one twist.",
-   "words": "A put's delta is N(d1) − 1 (negative). A short put therefore has positive delta, so you short shares to hedge. Gamma tells you how that hedge must change; for a delta-neutral book, Θ + ½σ²S²Γ = rΠ.",
-   "warmup": "Short 100 puts with delta −0.4: position delta = +40, so short 40 shares.",
-   "question": "A bank has sold 20,000 six-month European puts on a non-dividend stock. S = $50, K = $50, r = 5%, σ = 25%. (a) Find the BSM put price and delta. (b) How many shares does the bank trade to become delta-neutral? (c) Find the position's gamma. If the stock rises by $2, how should the hedge change? (d) Is the short put position earning or paying time decay?",
-   "hint": "d1 = [ln(1) + (0.05 + 0.03125)×0.5]/(0.25√0.5). Gamma = φ(d1)/(Sσ√T), the same for calls and puts.",
+   "source": "Hull Ch 19 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "A put on your portfolio protects you from falls. If you can't buy one, you can copy it: a put has a negative delta, so holding (portfolio + put) is the same as holding less of the portfolio and more cash. As the market falls, the put's delta grows, so you sell more.",
+   "warmup": "A put has delta −0.3 per unit. Holding 1,000 units plus 1,000 puts has delta 1,000 × (1 − 0.3) = 700. So keep 700 units and hold the rest in cash.",
+   "question": "A fund holds $90 million in an index currently at 1,000 (90,000 units). The index has a dividend yield of 2%, volatility 20%, and r = 4%. The fund copies a one-year European put with strike 950 by selling index units and holding cash. The index then falls immediately to 950. How many additional index units must the fund sell?",
+   "hint": "Put delta with a dividend yield = e^(−qT)[N(d1) − 1]. Units held in cash = |delta| × 90,000.",
    "steps": [
-    "σ√T = 0.1768. d1 = 0.040625/0.1768 = 0.2298, d2 = 0.0530. N(d1) = 0.5909, N(−d2) = 0.4789. p = 48.7655×0.4789 − 50×0.4091 = $2.90.",
-    "(a) Put delta = N(d1) − 1 = −0.4091.",
-    "(b) Short 20,000 puts: position delta = −20,000 × (−0.4091) = +8,182. Short (sell) 8,182 shares.",
-    "(c) Gamma per put = φ(0.2298)/(50×0.25×0.7071) = 0.3885/8.8388 = 0.04396. Position gamma = −20,000 × 0.04396 = −879.",
-    "After +$2: put delta ≈ −0.4091 + 0.04396×2 = −0.3212. Position delta ≈ +6,424, so the hedge should be short 6,424: buy back about 1,758 shares. (Buying after a rise is the cost of short gamma.)",
-    "(d) Put theta = −Sφ(d1)σ/(2√T) + rKe^(−rT)N(−d2) = −2.267 per year per put. The short position earns about 20,000 × 2.267 / 365 ≈ $124 a day: short gamma is paid for with positive theta."
+    "At 1,000: d1 = [ln(1000/950) + 0.04]/0.20 = 0.4565, put delta = e^(−0.02)(N(0.4565) − 1) = −0.3176. Units sold: 0.3176 × 90,000 = 28,585.",
+    "At 950: d1 = 0.04/0.20 = 0.20, delta = e^(−0.02)(N(0.20) − 1) = −0.4124.",
+    "Units that should now be sold: 0.4124 × 90,000 = 37,117.",
+    "Additional units to sell = 37,117 − 28,585 = 8,532 (about $8.1 million). Synthetic puts sell into a falling market, which can deepen a crash."
    ],
    "rubric": [
-    "2: put price and delta",
-    "2: hedge size and direction",
-    "2: gamma and rebalancing",
-    "2: theta sign and size"
+    "3: initial delta with dividend yield",
+    "3: new delta at 950",
+    "2: 8,532 more units"
    ],
-   "reading": "Hull: The Greek letters (delta hedging, gamma, theta, relationship between delta, theta and gamma)."
+   "reading": "Hull: The Greek letters (portfolio insurance; creating options synthetically)."
   }
  ],
  "C": [
   {
-   "title": "Spot a butterfly arbitrage across three strikes",
+   "title": "Which dividend makes early exercise possible?",
    "points": 8,
    "lesson": 35,
-   "source": "Ch 11 · Properties of stock options. Written in the textbook-exercise style the midterm drew from (Luenberger / Hull), with new numbers.",
-   "words": "Call prices must be convex in the strike: the middle-strike call can never cost more than the average of its neighbours (for equally spaced strikes). A butterfly (buy low, sell two middle, buy high) never pays less than zero, so it can never have a negative cost.",
-   "warmup": "Strikes 10, 15, 20 with calls 6, 3.5, 1: the average of the outer calls is 3.5, so the middle call at 3.5 is right on the limit.",
-   "question": "A non-dividend stock is $48 and r = 5% (continuous). Three-month European calls are quoted: strike 40 at $9.00, strike 45 at $5.80, strike 50 at $1.80. (a) Check each call against its lower bound and check that the price drop from K = 40 to K = 45 is allowed. (b) Show that the quotes allow an arbitrage, and give the trade and its cash flow today. (c) Give the payoff of your position at expiry if S_T = 38, 45 and 52. (d) Use put-call parity to find the three put prices, and say whether the puts show the same problem.",
-   "hint": "Convexity: c(45) ≤ ½[c(40) + c(50)]. A drop in call price between two strikes can be at most the PV of the strike gap.",
+   "source": "Hull Ch 11 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "Exercising an American call just before a dividend gets you the dividend but makes you pay K early, losing the interest on K. Early exercise can only be optimal if the dividend is bigger than that lost interest: D > K(1 − e^(−r × time to the next dividend or expiry)).",
+   "warmup": "K = 40, r = 6%, the next date (expiry) is 3 months after the dividend: lost interest = 40(1 − e^(−0.015)) = $0.60. A $0.50 dividend is too small; never exercise early.",
+   "question": "A stock will pay a dividend D₁ in 2 months and D₂ in 5 months. An American call on the stock has strike $50 and expires in 6 months. The continuously compounded risk-free rate is 6%. Find the smallest D₁ and the smallest D₂ for which early exercise just before that dividend could be optimal. If both dividends are $0.50, when (if ever) could the call be exercised early?",
+   "hint": "Compare each dividend with the interest lost by paying K early, until the next dividend date or expiry.",
    "steps": [
-    "(a) Lower bounds: c(40) ≥ 48 − 40e^(−0.0125) = 8.497 ✓ (9.00); c(45) ≥ 48 − 44.441 = 3.559 ✓; c(50) ≥ 0 ✓. Strike gap rule: c(40) − c(45) = 3.20 ≤ 5e^(−0.0125) = 4.938 ✓.",
-    "(b) Convexity: ½(9.00 + 1.80) = 5.40, but c(45) = 5.80 > 5.40, so the middle call is too expensive.",
-    "Trade: sell 2 calls at 45 (+11.60), buy 1 call at 40 (−9.00), buy 1 call at 50 (−1.80). Cash today = +$0.80, invested at r → $0.81 at expiry.",
-    "(c) Payoff = (S−40)⁺ − 2(S−45)⁺ + (S−50)⁺. S_T = 38: 0. S_T = 45: 5. S_T = 52: 12 − 14 + 2 = 0. Never negative, so the total profit is at least $0.81 at expiry.",
-    "(d) p = c + Ke^(−rT) − S: p(40) = 9.00 + 39.503 − 48 = $0.50; p(45) = 5.80 + 44.441 − 48 = $2.24; p(50) = 1.80 + 49.379 − 48 = $3.18.",
-    "Put check: ½(0.50 + 3.18) = 1.84 < 2.24, so the puts break convexity too. Parity carries the same mispricing over, so a put butterfly gives the same arbitrage."
+    "Before the 2-month dividend, the next date is 5 months: lost interest = 50(1 − e^(−0.06×0.25)) = $0.744. Need D₁ > $0.744.",
+    "Before the 5-month dividend, the next date is expiry (1 month): lost interest = 50(1 − e^(−0.005)) = $0.249. Need D₂ > $0.249.",
+    "$0.50 < $0.744, so never just before the first dividend.",
+    "$0.50 > $0.249, so exercise just before the 5-month dividend can be optimal (if deep enough in the money)."
    ],
    "rubric": [
-    "2: bounds and strike-gap check",
-    "2: convexity violation identified",
-    "2: trade, cash today and payoffs",
-    "2: parity puts and conclusion"
+    "3: first threshold",
+    "3: second threshold",
+    "2: conclusion for $0.50 dividends"
    ],
-   "reading": "Hull: Properties of stock options (end-of-chapter problem on convexity in K); Luenberger: Basic options theory (call strike relation)."
+   "reading": "Hull: Properties of stock options (early exercise with dividends). Black's approximation in the BSM chapter uses the same dates."
   },
   {
-   "title": "Price a three-step American put with a dividend yield",
+   "title": "Price a chooser option on a two-step tree",
    "points": 8,
    "lesson": 15,
-   "source": "Ch 13 · Binomial trees. Written in the textbook-exercise style the midterm drew from (Luenberger / Hull), with new numbers.",
-   "words": "With a continuous dividend yield q, the stock grows at r − q in the risk-neutral world: a = e^((r−q)Δt). More steps means more nodes where early exercise can happen; check every one.",
-   "warmup": "Two steps already showed early exercise at the lowest node. With three steps there can be two exercise nodes on the same path.",
-   "question": "A stock is $100, pays a continuous dividend yield of 2%, and has volatility 20%. r = 6%. Use a three-step Cox–Ross–Rubinstein tree to value a 9-month put with strike $105. (a) Find u, d, a and p. (b) Value the European put. (c) Value the American put and list every node where early exercise is optimal. (d) Explain why the dividend yield makes early exercise of the put less attractive than without dividends.",
-   "hint": "Δt = 0.25. u = e^(0.2×0.5). Final stock prices: 134.99, 110.52, 90.48, 74.08. Work back node by node.",
+   "source": "Hull Ch 13 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "A chooser option lets you decide later whether it will be a call or a put. At the decision date you will pick whichever is worth more, so at those nodes the value is max(call value, put value). Before that, you work back as usual.",
+   "warmup": "At a node a call is worth $3 and a put is worth $5. A chooser deciding at that node is worth $5.",
+   "question": "A non-dividend stock is $50. Each 6 months it goes up 20% or down 20%, and the continuously compounded risk-free rate is 5%. An option with strike $50 expires in one year. After 6 months, its holder must choose whether it becomes a European call or a European put. What is the option worth today?",
+   "hint": "At each 6-month node the holder takes max(call, put). Then discount back one step.",
    "steps": [
-    "(a) u = e^0.1 = 1.1052, d = 0.9048, a = e^(0.04×0.25) = 1.0101, p = (1.0101 − 0.9048)/(1.1052 − 0.9048) = 0.5252. Discount per step e^(−0.015) = 0.9851.",
-    "Final payoffs: S = 134.99 → 0; 110.52 → 0; 90.48 → 14.516; 74.08 → 30.918.",
-    "Step 2 (European): S = 122.14 → 0; S = 100 → 0.9851(0.5252×0 + 0.4748×14.516) = 6.790; S = 81.87 → 0.9851(0.5252×14.516 + 0.4748×30.918) = 21.972.",
-    "(b) European back to today: step 1 nodes 3.176 (S = 110.52) and 13.790 (S = 90.48); today 0.9851(0.5252×3.176 + 0.4748×13.790) = $8.09.",
-    "(c) American: at S = 81.87 exercise 23.127 > 21.972 → exercise. At S = 90.48 hold = 0.9851(0.5252×6.790 + 0.4748×23.127) = 14.330 < exercise 14.516 → exercise. At S = 110.52 hold 3.176. Today 0.9851(0.5252×3.176 + 0.4748×14.516) = $8.43 > 5 from exercising now.",
-    "American put = $8.43 (premium $0.34 over the European $8.09), with early exercise at S = 90.48 (month 3) and S = 81.87 (month 6).",
-    "(d) A dividend yield lowers the stock's risk-neutral growth to r − q, so the stock is expected to drift lower. That makes the put more valuable if you keep it, so waiting is worth more and early exercise is less attractive. (Here it still pays at the two low nodes.)"
+    "p = (e^(0.025) − 0.8)/0.4 = 0.5633. Discount factor per step 0.9753.",
+    "At 60: call = 0.9753 × 0.5633 × 22 = 12.09, put = 0.9753 × 0.4367 × 2 = 0.85. Choose the call.",
+    "At 40: call = 0, put = 0.9753(0.5633 × 2 + 0.4367 × 18) = 8.77. Choose the put.",
+    "Today = 0.9753(0.5633 × 12.09 + 0.4367 × 8.77) = $10.37 (less than a straddle at $10.84, more than the call or put alone)."
    ],
    "rubric": [
-    "2: u, d, a, p with the dividend yield",
-    "2: European value",
-    "3: American value with both exercise nodes",
-    "1: dividend intuition"
+    "1: p",
+    "2: values at the up node",
+    "2: values at the down node",
+    "3: chooser value $10.37"
    ],
-   "reading": "Hull: Binomial trees (options on stocks paying a continuous dividend yield; American options); Luenberger: Basic options theory (multiperiod lattices)."
+   "reading": "Hull: Binomial trees (working backwards). Hull's exotic options chapter defines chooser options."
   },
   {
-   "title": "Apply Itô to a product of stocks and to a bond price",
+   "title": "Find the correlation from the variance of a sum",
    "points": 8,
    "lesson": 36,
-   "source": "Ch 14 · Wiener processes and Itô's lemma. Written in the textbook-exercise style the midterm drew from (Luenberger / Hull), with new numbers.",
-   "words": "When two stocks are correlated, dz_A·dz_B = ρ dt. That adds a cross term to the drift of their product. For a bond price P = e^(−x(T−t)), treat x as the random variable and t as time; both have derivatives.",
-   "warmup": "One stock: d(S²)/S² = (2μ + σ²)dt + 2σ dz. The σ² is the Itô correction.",
-   "question": "(a) Stocks A and B follow geometric Brownian motion with μ_A = 11%, σ_A = 25%, μ_B = 15%, σ_B = 30%, and correlation 0.4 between dz_A and dz_B. Find the process for G = S_A·S_B: its expected growth rate and its volatility. (b) The continuously compounded yield x on a zero-coupon bond paying $1 at T follows dx = a(x₀ − x)dt + s·x·dz with a = 0.2, x₀ = 5%, s = 0.15. Today x = 4% and T − t = 5 years. Use Itô's lemma on P = e^(−x(T−t)) to find the drift and volatility of the bond's return. (c) Explain in one line why the bond's expected return is below x here.",
-   "hint": "(a) dG = S_B dS_A + S_A dS_B + dS_A·dS_B. (b) P_x = −(T−t)P, P_xx = (T−t)²P, P_t = xP.",
+   "source": "Hull Ch 14 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "If two generalized Wiener processes are correlated, their sum is still a generalized Wiener process. Drifts add. Variances add plus a cross term: var(x₁ + x₂) = var₁ + var₂ + 2ρ·sd₁·sd₂ per year.",
+   "warmup": "Two independent processes with variance rates 1 and 4: sum has variance rate 5. If perfectly correlated: (1 + 2)² = 9.",
+   "question": "Two divisions' cash positions (in $ millions) follow dx₁ = 2 dt + 2 dz₁ and dx₂ = 1 dt + 3 dz₂. The combined cash x₁ + x₂ is observed to have a variance rate of 16 per year, and today it is 5. What is the probability that the combined cash is negative after 2 years?",
+   "hint": "Variance rate of a sum = 2² + 3² + 2ρ(2)(3). You don't need ρ itself to answer, but find it as a check.",
    "steps": [
-    "(a) dG/G = (μ_A + μ_B + ρσ_Aσ_B)dt + σ_A dz_A + σ_B dz_B.",
-    "Drift = 0.11 + 0.15 + 0.4×0.25×0.30 = 0.26 + 0.03 = 29% a year. Volatility = √(0.25² + 0.30² + 2×0.4×0.25×0.30) = √0.2125 = 46.1%.",
-    "(b) dP = [P_x·a(x₀ − x) + P_t + ½P_xx·s²x²]dt + P_x·s·x dz = P[−(T−t)a(x₀ − x) + x + ½(T−t)²s²x²]dt − P(T−t)s·x dz.",
-    "Numbers: −5×0.2×0.01 = −0.0100; x = 0.0400; ½×25×0.0225×0.0016 = 0.00045. Drift of dP/P = 0.03045 ≈ 3.05% a year.",
-    "Volatility of dP/P = (T−t)·s·x = 5×0.15×0.04 = 3.0% a year (the minus sign means bond prices fall when yields rise).",
-    "(c) The yield is expected to rise towards 5%, which pushes the bond price down, so the expected return (3.05%) is below today's yield (4%)."
+    "16 = 4 + 9 + 12ρ gives ρ = 0.25 (the hidden correlation).",
+    "Drift of the total = 2 + 1 = 3 a year.",
+    "After 2 years: mean 5 + 6 = 11, variance 16 × 2 = 32, sd 5.657.",
+    "P = N(−11/5.657) = N(−1.944) = 2.6%."
    ],
    "rubric": [
-    "3: product rule with the correlation term and numbers",
-    "4: Itô on the bond price, drift and volatility",
-    "1: interpretation"
+    "2: correlation from the variance",
+    "2: combined drift",
+    "2: mean and variance after 2 years",
+    "2: probability 2.6%"
    ],
-   "reading": "Hull: Wiener processes and Itô's lemma (end-of-chapter problems on two correlated stocks and on a zero-coupon bond yield); Luenberger: Models of asset dynamics."
+   "reading": "Hull: Wiener processes and Itô's lemma (correlated processes; generalized Wiener process)."
   },
   {
-   "title": "Price power and digital payoffs with risk-neutral valuation",
+   "title": "The company moves its dividend date: who gains?",
    "points": 8,
    "lesson": 16,
-   "source": "Ch 15 · The Black–Scholes–Merton model. Written in the textbook-exercise style the midterm drew from (Luenberger / Hull), with new numbers.",
-   "words": "Risk-neutral valuation: replace μ by r, take the expected payoff, discount at r. Under that world ln S_T ~ N(ln S0 + (r − σ²/2)T, σ²T). N(d2) is the probability S_T > K; S0·N(d1) is the value of receiving S_T only when S_T > K.",
-   "warmup": "E[S_T] = S0·e^(rT) in the risk-neutral world, so a claim paying S_T is worth S0 today.",
-   "question": "S0 = 40, r = 5%, σ = 30%, T = 1 year, no dividends. (a) Value a derivative paying S_T² at T. Compare with (forward price)² discounted, and explain the gap. (b) Value a cash-or-nothing call paying $100 if S_T > 45. (c) Value an asset-or-nothing call paying S_T if S_T > 45. (d) Combine (b) and (c) to get the regular European call with K = 45, and say how to check it.",
-   "hint": "E_Q[S_T²] = S0²·e^((2r + σ²)T). d2 = [ln(40/45) + (0.05 − 0.045)]/0.30.",
+   "source": "Hull Ch 15 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "In BSM with a known dividend, you subtract the present value of dividends paid before expiry from S. A dividend paid after expiry does not count: the option is gone by then.",
+   "warmup": "S = 50, a $2 dividend at 3 months, r = 5%: PV = 2e^(−0.0125) = 1.975, so price options with S = 48.02.",
+   "question": "A stock is $50, r = 5% and σ = 30%. A $2.00 dividend was due in 3 months, but the company has just moved it to 7 months from now. The stock price stays at $50. By how much does the price of a 6-month European call with strike $50 change?",
+   "hint": "Only dividends paid before expiry are subtracted from S in BSM.",
    "steps": [
-    "(a) Value = e^(−rT)·S0²·e^((2r + σ²)T) = S0²·e^((r + σ²)T) = 1,600·e^0.14 = $1,840.44.",
-    "Forward = 40e^0.05; (forward)² discounted = 1,600e^0.05 = $1,682.03. The gap ($158) is the convexity: S_T² is a convex payoff, so randomness raises its expected value (the σ² term from Itô).",
-    "(b) d2 = (−0.11778 + 0.005)/0.30 = −0.3759, N(d2) = 0.3535. Value = 100e^(−0.05)×0.3535 = $33.62.",
-    "(c) d1 = d2 + 0.30 = −0.0759, N(d1) = 0.4697. Value = 40×0.4697 = $18.79.",
-    "(d) Call = asset-or-nothing − 45 × (cash-or-nothing per $1) = 18.789 − 45×0.33624 = $3.66. Check with S·N(d1) − Ke^(−rT)N(d2): the same formula, so the call is $3.66."
+    "Before: S* = 50 − 2e^(−0.0125) = 48.0248. BSM call = $3.73.",
+    "After: the dividend is paid after expiry, so S* = 50. BSM call = $4.82.",
+    "Change = +$1.09. (The put falls by $0.89, from $4.47 to $3.58.)",
+    "Reason: the stock no longer drops by $2 on an ex-date during the option's life, which helps calls and hurts puts."
    ],
    "rubric": [
-    "3: power claim with the convexity explanation",
-    "2: cash-or-nothing",
-    "2: asset-or-nothing",
-    "1: decomposition of the call"
+    "3: call with the dividend",
+    "3: call without it",
+    "2: change +$1.09"
    ],
-   "reading": "Hull: The Black–Scholes–Merton model (risk-neutral valuation; end-of-chapter problems on a derivative paying S_T² and on exercise probability)."
+   "reading": "Hull: The Black-Scholes-Merton model (dividends)."
   },
   {
-   "title": "Use the theta–gamma relation and find the break-even move",
+   "title": "Get theta from the Black-Scholes equation, not the theta formula",
    "points": 8,
    "lesson": 26,
-   "source": "Ch 19 · The Greek letters. Written in the textbook-exercise style the midterm drew from (Luenberger / Hull), with new numbers.",
-   "words": "For any portfolio of derivatives on one stock: Θ + rSΔ + ½σ²S²Γ = rΠ. If the portfolio is delta-neutral, Θ = rΠ − ½σ²S²Γ. Over a short time, ΔΠ ≈ ΘΔt + ½Γ(ΔS)².",
-   "warmup": "Delta-neutral, Γ = −100, stock moves $1: gamma loss ≈ ½ × (−100) × 1 = −$50.",
-   "question": "A trader's book of options on one stock is worth Π = $50,000 and is delta-neutral. Its gamma is −1,500. S = $60, σ = 25%, r = 4%. (a) Use the BSM relation to find the book's theta per year and per day. (b) Find the stock move over one day at which the book breaks even, and compare it with a one-day standard deviation of the stock. (c) Estimate the book's one-day P&L if the stock moves $2. (d) A traded option has delta 0.62 and gamma 0.05. Make the book gamma-neutral and then delta-neutral.",
-   "hint": "Θ = rΠ − ½σ²S²Γ. Break-even: ΘΔt + ½Γ(ΔS)² = 0 with Δt = 1/365.",
+   "source": "Hull Ch 19 · Midterm style: one paragraph, one answer, hidden twist.",
+   "words": "Every derivative on a non-dividend stock satisfies Θ + rSΔ + ½σ²S²Γ = rΠ. If you know the price Π, delta and gamma, this one equation gives theta. Rho is the change in value when r changes.",
+   "warmup": "Π = 10, Δ = 0.5, Γ = 0.02, S = 100, r = 5%, σ = 20%: Θ = 0.5 − 2.5 − ½ × 0.04 × 10,000 × 0.02 = −6.0 per year.",
+   "question": "A non-dividend stock is $100, r = 5% and σ = 20%. A one-year European call with strike $100 costs $10.45, has delta 0.6368 and gamma 0.01876. Without using the theta formula, find the call's theta per calendar day.",
+   "hint": "Every derivative satisfies Θ + rSΔ + ½σ²S²Γ = rΠ.",
    "steps": [
-    "(a) ½σ²S²Γ = ½ × 0.0625 × 3,600 × (−1,500) = −168,750. Θ = 0.04 × 50,000 − (−168,750) = $170,750 a year ≈ $467.81 a day.",
-    "(b) 467.81 − 750(ΔS)² = 0 → ΔS = √(467.81/750) = $0.79.",
-    "One-day sd of the stock = 60 × 0.25/√365 = $0.785. The break-even move is about one daily standard deviation: the theta you earn is fair pay for the gamma risk.",
-    "(c) ΔΠ ≈ 467.81 + ½(−1,500)(2²) = 467.81 − 3,000 = −$2,532.",
-    "(d) Buy 1,500/0.05 = 30,000 options (gamma +1,500). They add delta 30,000 × 0.62 = 18,600, so sell 18,600 shares."
+    "Θ = rΠ − rSΔ − ½σ²S²Γ.",
+    "= 0.05 × 10.45 − 0.05 × 100 × 0.6368 − ½ × 0.04 × 10,000 × 0.01876 = 0.523 − 3.184 − 3.752.",
+    "Θ = −6.41 per year (matches Hull's theta formula).",
+    "Per calendar day: −6.41/365 = −0.0176."
    ],
    "rubric": [
-    "2: theta from the relation",
-    "2: break-even move and comparison",
-    "2: P&L estimate",
-    "2: gamma then delta hedge, in that order"
+    "3: the BSM equation rearranged",
+    "3: −6.41 per year",
+    "2: per-day theta"
    ],
-   "reading": "Hull: The Greek letters (relationship between delta, theta and gamma; making a portfolio gamma-neutral)."
+   "reading": "Hull: The Greek letters (theta, the relation between delta, theta and gamma, rho)."
   }
  ]
 };

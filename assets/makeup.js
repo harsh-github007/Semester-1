@@ -1,5 +1,5 @@
 /* Valuation makeup midterm page: day plan, videos, timed problem sets and two 1-hour mocks. */
-const PLAN_KEY = 'fsb-makeup-plan', MARK_KEY = 'fsb-makeup-marks';
+const PLAN_KEY = 'fsb-makeup-plan-dec10', MARK_KEY = 'fsb-makeup-marks';
 let planDone = Store.object(PLAN_KEY), marks = Store.object(MARK_KEY);
 const esc = escapeHTML;
 const setById = id => MAKEUP.sets.find(s => s.id === id);
