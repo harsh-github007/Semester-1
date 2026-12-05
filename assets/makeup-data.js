@@ -1,4 +1,4 @@
-/* Valuation (FRE 6103) makeup midterm prep, Dec 4 – Dec 9 2026; exam Thu Dec 10 (dates from Ansh, Dec 3).
+/* Valuation (FRE 6103) makeup midterm prep, Dec 5 – Dec 9 2026; exam Thu Dec 10 (dates from Ansh, Dec 3; learning compressed to Sat–Mon on Dec 5).
    Scope: weeks 1–6 only (before futures). No futures, capital budgeting or corporate risk management.
    Every numerical answer is re-checked in tests/makeup.test.cjs. */
 const YT = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
@@ -10,18 +10,16 @@ const MAKEUP = {
   cut: ['Futures and ETFs (Lecture 7 onward)', 'Capital budgeting (NPV/IRR class)', 'Corporate risk management', 'Options, implied densities, real options']
  },
  plan: [
-  {date: '2026-12-04', label: 'Fri Dec 4', title: 'LEARN Weeks 1–2 (present value, loans and bonds), then Sets A and B', timed: false, sets: ['A', 'B'],
-   tasks: ['1 h: learn Week 1. Open the lesson linked under Set A, then watch the first two videos listed under Set A (Khan Academy first if discounting is new). Copy the GVE formula in your own words.', '1 h: learn Week 2 the same way with the lessons and videos under Set B. Write the perpetuity, annuity and bond price formulas on one page.', '1 h 15 min: Set A, untimed, help ON. Read the hint before you start each problem, then check the worked solution.', '1 h 15 min: Set B, untimed, help ON.', '15 min: error log. For each miss, write the wrong step and the fix.']},
-  {date: '2026-12-05', label: 'Sat Dec 5', title: 'LEARN Weeks 3–4 (default, credit, simulation), then Sets C and D', timed: false, sets: ['C', 'D'],
-   tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h: learn Week 3 with the lessons and videos under Set C (default probability, expected loss, credit spreads).', '1 h: learn Week 4 with the lessons and videos under Set D (simulation steps, standard error, Cholesky).', '1 h 15 min: Set C, untimed, help ON.', '1 h: Set D, untimed, help ON. Then 15 min error log.']},
-  {date: '2026-12-06', label: 'Sun Dec 6', title: 'LEARN Weeks 5–6 (stochastic processes, MPT and CAPM), then Sets E and F', timed: false, sets: ['E', 'F'],
-   tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h: learn Week 5 with the lessons and videos under Set E (ABM, GBM, mean reversion).', '1 h: learn Week 6 with the lessons and videos under Set F (portfolio risk, Sharpe ratio, CAPM).', '1 h 15 min: Set E, then Set F, help ON. Try each problem for 10 minutes before you open the hint.', '15 min: write a one-page “trap list” of your repeated mistakes.']},
-  {date: '2026-12-07', label: 'Mon Dec 7', title: 'MOCK 1: your original midterm (60 min)', timed: true, mock: 'M1',
-   tasks: ['60 min: Mock 1 in exam mode. Calculator and cheat sheet only. No hints.', '60 min: mark it with the worked solutions. Write every lost point in the error log.', '1 h: for each topic you lost points on, re-watch that one video, then redo the question from scratch.']},
-  {date: '2026-12-08', label: 'Tue Dec 8', title: 'MOCK 2: homework problems (60 min), then redo misses', timed: true, mock: 'M2',
-   tasks: ['60 min: Mock 2 in exam mode.', '45 min: mark it and log every lost point.', '1 h 30 min: redo every problem you got wrong in the sets and both mocks, timed at 10–12 minutes each.']},
-  {date: '2026-12-09', label: 'Wed Dec 9', title: 'Light day: formula sheet and trap list', timed: false, sets: [],
-   tasks: ['30 min: find each formula on the 2023 cheat sheet in under 30 seconds.', '45 min: redo three problems you once got wrong. Nothing new.', '15 min: read your trap list, pack a calculator (no internet), check the exam time and room.', 'Stop by early evening and sleep early. Exam tomorrow, Thu Dec 10.']}
+  {date: '2026-12-05', label: 'Sat Dec 5', title: 'LEARN Weeks 1–2 (present value, loans and bonds), then Sets A and B', timed: false, sets: ['A', 'B'],
+   tasks: ['1 h 15 min: learn Week 1. Open the lesson linked under Set A, then watch Prof. Shimko’s Week 1 video (Khan Academy first if discounting is new). Write the GVE in your own words.', '1 h 15 min: learn Week 2 the same way with the lessons and videos under Set B. Write the perpetuity, annuity, loan payment and bond price formulas on one page.', '1 h 30 min: Set A, untimed, help ON. Read the hint before each problem, then check the worked solution.', '1 h 30 min: Set B, untimed, help ON.', '15 min: start your error log. For each miss, write the wrong step and the fix.']},
+  {date: '2026-12-06', label: 'Sun Dec 6', title: 'LEARN Weeks 3–4 (default, credit, simulation), then Sets C and D', timed: false, sets: ['C', 'D'],
+   tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h 15 min: learn Week 3 with the lessons and videos under Set C (default probability, expected loss, credit spreads).', '1 h 15 min: learn Week 4 with the lessons and videos under Set D (simulation steps, standard error, Cholesky).', '1 h 30 min: Set C, untimed, help ON.', '1 h 15 min: Set D, untimed, help ON. Then 15 min error log.']},
+  {date: '2026-12-07', label: 'Mon Dec 7', title: 'LEARN Weeks 5–6 (stochastic processes, MPT and CAPM), then Sets E and F', timed: false, sets: ['E', 'F'],
+   tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h 15 min: learn Week 5 with the lessons and videos under Set E (ABM, GBM, mean reversion).', '1 h 15 min: learn Week 6 with the lessons and videos under Set F (portfolio risk, Sharpe ratio, CAPM, Lintner).', '2 h: Set E, then Set F, help ON. Try each problem for 10 minutes before you open the hint.', '30 min: write a one-page “trap list” of your repeated mistakes. Learning is now DONE: Tue and Wed are only mocks and questions.']},
+  {date: '2026-12-08', label: 'Tue Dec 8', title: 'MOCK 1: your original midterm (60 min), then midterm-style questions', timed: true, mock: 'M1',
+   tasks: ['60 min: Mock 1 in exam mode. Calculator and cheat sheet only. No hints.', '45 min: mark it with the worked solutions. Write every lost point in the error log.', '1 h: for each topic you lost points on, re-watch that one video, then redo the question from scratch.', '1 h 30 min: Midterm-style practice page (linked at the top), timed at 10–12 minutes a question.']},
+  {date: '2026-12-09', label: 'Wed Dec 9', title: 'MOCK 2: homework problems (60 min), redo misses, early night', timed: true, mock: 'M2',
+   tasks: ['60 min: Mock 2 in exam mode.', '45 min: mark it and log every lost point.', '1 h 30 min: redo every problem you got wrong in the sets and both mocks, timed at 10–12 minutes each.', '30 min (evening): find each formula on the 2023 cheat sheet in under 30 seconds, read your trap list, pack a calculator (no internet), check the exam time and room. Sleep early. Exam tomorrow, Thu Dec 10.']}
  ],
  videos: {
   A: [
@@ -291,7 +289,7 @@ const MAKEUP = {
    ]}
  ],
  mocks: [
-  {id: 'M1', date: 'Mon Dec 7', title: 'Mock 1: your original midterm in one hour',
+  {id: 'M1', date: 'Tue Dec 8', title: 'Mock 1: your original midterm in one hour',
    intro: 'Built from the supplied FRE 6103 Fall 2025A midterm, cut to its quantitative core so it fits 60 minutes. Q7 (bank capital, essay) is left out. If you have your own October 2026 paper, swap it in instead and use the same timing. The full original paper is in the library as EXAM_01.',
    problems: [
     {id: 'M1-1', min: 12, title: 'Triangular series (original Q1)', src: '2025A midterm Q1',
@@ -325,7 +323,7 @@ const MAKEUP = {
      steps: ['Price levels are not i.i.d.: each day is mostly yesterday’s level, so the correlation is spurious.', 'Pearson correlation assumes independent draws, which price levels violate.', 'Use price changes (returns), which are closer to i.i.d.', 'Changes may well be negatively correlated: both trending up while moving opposite day to day.'],
      answer: 'Use changes, not levels; level correlation of trending series is spurious'}
    ]},
-  {id: 'M2', date: 'Tue Dec 8', title: 'Mock 2: homework problems in one hour',
+  {id: 'M2', date: 'Wed Dec 9', title: 'Mock 2: homework problems in one hour',
    intro: 'Six assigned-reading exercises (Valuation Principles Ch 1–2 and 6, VFE Ch 3–4, and the Lecture 6 recitation), the closest thing to the course’s homework bank. Do them in order and move on at the time limit.',
    problems: [
     {id: 'M2-1', min: 10, title: 'GVE valuation of a stock', src: 'Valuation Principles Ch 1, Problem 5',

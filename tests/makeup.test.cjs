@@ -5,11 +5,11 @@ const close=(a,b,tol=.005)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 const pv=(cfs,r)=>cfs.reduce((s,x,i)=>s+x/(1+r)**(i+1),0);
 const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;};
 
-test('plan covers Dec 4 to Dec 9 (exam Dec 10), learning days first, mocks on Dec 7 and Dec 8',()=>{
- assert.equal(M.plan.length,6);assert.equal(M.plan[0].date,'2026-12-04');assert.equal(M.plan[5].date,'2026-12-09');
- M.plan.forEach((d,i)=>{const day=new Date(Date.UTC(2026,11,4+i)).toISOString().slice(0,10);assert.equal(d.date,day);assert.ok(d.tasks.length>=3);});
+test('plan covers Dec 5 to Dec 9 (exam Dec 10), learning done by Mon Dec 7, mocks on Dec 8 and Dec 9',()=>{
+ assert.equal(M.plan.length,5);assert.equal(M.plan[0].date,'2026-12-05');assert.equal(M.plan[4].date,'2026-12-09');
+ M.plan.forEach((d,i)=>{const day=new Date(Date.UTC(2026,11,5+i)).toISOString().slice(0,10);assert.equal(d.date,day);assert.ok(d.tasks.length>=3);});
  M.plan.slice(0,3).forEach(d=>assert.ok(/LEARN/.test(d.title),d.label));M.plan.slice(3,5).forEach(d=>assert.ok(d.timed,d.label));
- assert.equal(M.plan.find(d=>d.mock==='M1').date,'2026-12-07');assert.equal(M.plan.find(d=>d.mock==='M2').date,'2026-12-08');
+ assert.equal(M.plan.find(d=>d.mock==='M1').date,'2026-12-08');assert.equal(M.plan.find(d=>d.mock==='M2').date,'2026-12-09');
  for(const s of M.sets)assert.ok(M.plan.some(d=>(d.sets||[]).includes(s.id)),s.id);
 });
 test('every problem is complete and every set has videos and real lesson links',()=>{
