@@ -1,4 +1,4 @@
-/* Valuation makeup midterm page: day plan, videos, timed problem sets and two 1-hour mocks. */
+/* Valuation makeup midterm page: day plan, videos, timed problem sets and three 1-hour mocks. */
 const PLAN_KEY = 'fsb-makeup-plan-dec10', MARK_KEY = 'fsb-makeup-marks';
 let planDone = Store.object(PLAN_KEY), marks = Store.object(MARK_KEY);
 const esc = escapeHTML;
@@ -15,7 +15,7 @@ function videoList(id) {
 function renderPlan() {
  const today = todayISO();
  document.getElementById('plan').innerHTML = MAKEUP.plan.map((d, i) => {
-  const links = d.mock ? `<a class="btn" href="#mock-${d.mock}">Open ${d.mock === 'M1' ? 'Mock 1' : 'Mock 2'}</a>` : d.sets.map(s => `<a class="btn" href="#set-${s}">Set ${s}</a>`).join('');
+  const links = d.mock ? `<a class="btn" href="#mock-${d.mock}">Open Mock ${d.mock.slice(1)}</a>` : d.sets.map(s => `<a class="btn" href="#set-${s}">Set ${s}</a>`).join('');
   const done = d.tasks.filter((_, j) => planDone[`${i}-${j}`]).length;
   return `<details class="plan-day${d.date === today ? ' today' : ''}" id="day-${i + 1}"${d.date === today ? ' open' : ''}><summary><span class="plan-date">Day ${i + 1} · ${esc(d.label)}${d.date === today ? ' · TODAY' : ''}</span> ${esc(d.title)} <span class="plan-count" data-count="${i}">${done}/${d.tasks.length}</span>${d.timed ? ' <span class="tag-timed">timed</span>' : ''}</summary>
    <ul class="plan-tasks">${d.tasks.map((t, j) => `<li><label><input type="checkbox" data-plan="${i}-${j}"${planDone[`${i}-${j}`] ? ' checked' : ''}> <span>${esc(t)}</span></label></li>`).join('')}</ul>
@@ -47,7 +47,7 @@ function problemHTML(p, inMock) {
 }
 
 function renderSets() {
- document.getElementById('set-links').innerHTML = MAKEUP.sets.map(s => `<a class="btn" href="#set-${s.id}">Set ${s.id}: ${esc(s.week)}</a>`).join('') + MAKEUP.mocks.map(m => `<a class="btn" href="#mock-${m.id}">${m.id === 'M1' ? 'Mock 1' : 'Mock 2'}</a>`).join('');
+ document.getElementById('set-links').innerHTML = MAKEUP.sets.map(s => `<a class="btn" href="#set-${s.id}">Set ${s.id}: ${esc(s.week)}</a>`).join('') + MAKEUP.mocks.map(m => `<a class="btn" href="#mock-${m.id}">Mock ${m.id.slice(1)}</a>`).join('');
  document.getElementById('sets').innerHTML = MAKEUP.sets.map(s => `<section class="makeup-set" id="set-${s.id}">
   <h2>Set ${s.id} · ${esc(s.week)}: ${esc(s.title)}</h2>
   <div class="first-idea"><h3>The idea in plain words</h3><p>${esc(s.learn)}</p>

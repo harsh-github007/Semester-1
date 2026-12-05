@@ -16,10 +16,10 @@ const MAKEUP = {
    tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h 15 min: learn Week 3 with the lessons and videos under Set C (default probability, expected loss, credit spreads).', '1 h 15 min: learn Week 4 with the lessons and videos under Set D (simulation steps, standard error, Cholesky).', '1 h 30 min: Set C, untimed, help ON.', '1 h 15 min: Set D, untimed, help ON. Then 15 min error log.']},
   {date: '2026-12-07', label: 'Mon Dec 7', title: 'LEARN Weeks 5–6 (stochastic processes, MPT and CAPM), then Sets E and F', timed: false, sets: ['E', 'F'],
    tasks: ['15 min: redo yesterday’s worst problem with no help.', '1 h 15 min: learn Week 5 with the lessons and videos under Set E (ABM, GBM, mean reversion).', '1 h 15 min: learn Week 6 with the lessons and videos under Set F (portfolio risk, Sharpe ratio, CAPM, Lintner).', '2 h: Set E, then Set F, help ON. Try each problem for 10 minutes before you open the hint.', '30 min: write a one-page “trap list” of your repeated mistakes. Learning is now DONE: Tue and Wed are only mocks and questions.']},
-  {date: '2026-12-08', label: 'Tue Dec 8', title: 'MOCK 1: your original midterm (60 min), then midterm-style questions', timed: true, mock: 'M1',
-   tasks: ['60 min: Mock 1 in exam mode. Calculator and cheat sheet only. No hints.', '45 min: mark it with the worked solutions. Write every lost point in the error log.', '1 h: for each topic you lost points on, re-watch that one video, then redo the question from scratch.', '1 h 30 min: Midterm-style practice page (linked at the top), timed at 10–12 minutes a question.']},
-  {date: '2026-12-09', label: 'Wed Dec 9', title: 'MOCK 2: homework problems (60 min), redo misses, early night', timed: true, mock: 'M2',
-   tasks: ['60 min: Mock 2 in exam mode.', '45 min: mark it and log every lost point.', '1 h 30 min: redo every problem you got wrong in the sets and both mocks, timed at 10–12 minutes each.', '30 min (evening): find each formula on the 2023 cheat sheet in under 30 seconds, read your trap list, pack a calculator (no internet), check the exam time and room. Sleep early. Exam tomorrow, Thu Dec 10.']}
+  {date: '2026-12-08', label: 'Tue Dec 8', title: 'MOCK 1: your original 2025 midterm (60 min), then Mock 2', timed: true, mock: 'M1',
+   tasks: ['60 min: Mock 1 in exam mode. Calculator and cheat sheet only. No hints.', '45 min: mark it with the worked solutions. Write every lost point in the error log, then redo those questions from scratch.', '60 min: Mock 2 (homework problems), timed. Then mark it.', '30 min: learn the one-line answers to the essay questions: why V₀ = E[C]/(1 + r + π) fails, copulas via N⁻¹(CDF), and what “capital” means for a bank.']},
+  {date: '2026-12-09', label: 'Wed Dec 9', title: 'MOCK 3: the 2026 midterm pattern (60 min), redo misses, early night', timed: true, mock: 'M3',
+   tasks: ['60 min: Mock 3 in exam mode. It follows the 2026A/B paper, so treat it as the dress rehearsal.', '45 min: mark it and log every lost point.', '1 h 30 min: redo every problem you got wrong in the sets and all three mocks, timed at 10–12 minutes each.', '30 min (evening): find each formula on the 2023 cheat sheet in under 30 seconds, read your trap list, pack a calculator (no internet), check the exam time and room. Sleep early. Exam tomorrow, Thu Dec 10.']}
  ],
  videos: {
   A: [
@@ -323,7 +323,7 @@ const MAKEUP = {
      steps: ['Price levels are not i.i.d.: each day is mostly yesterday’s level, so the correlation is spurious.', 'Pearson correlation assumes independent draws, which price levels violate.', 'Use price changes (returns), which are closer to i.i.d.', 'Changes may well be negatively correlated: both trending up while moving opposite day to day.'],
      answer: 'Use changes, not levels; level correlation of trending series is spurious'}
    ]},
-  {id: 'M2', date: 'Wed Dec 9', title: 'Mock 2: homework problems in one hour',
+  {id: 'M2', date: 'Tue Dec 8 (afternoon)', title: 'Mock 2: homework problems in one hour',
    intro: 'Six assigned-reading exercises (Valuation Principles Ch 1–2 and 6, VFE Ch 3–4, and the Lecture 6 recitation), the closest thing to the course’s homework bank. Do them in order and move on at the time limit.',
    problems: [
     {id: 'M2-1', min: 10, title: 'GVE valuation of a stock', src: 'Valuation Principles Ch 1, Problem 5',
@@ -356,6 +356,40 @@ const MAKEUP = {
      hint: '50% debt means D/E = 1.',
      steps: ['Sharpe = (6 − 2)/10 = 0.40.', 'r_E = 2% + 2 × 4% = 10%.', 'σ_E = 2 × 10% = 20%.', 'Sharpe = (10 − 2)/20 = 0.40. Leverage with risk-free debt does not change it.'],
      answer: '0.40 both · 10% return, 20% volatility'}
+   ]},
+  {id: 'M3', date: 'Wed Dec 9', title: 'Mock 3: the 2026 midterm pattern in one hour',
+   intro: 'The Fall 2026A and 2026B midterms were the same paper with new numbers, and the 2025 paper had the same shape. This mock keeps that pattern (series by GVE, Lintner CAPM table, Cholesky, simulation error, TIPS inflation, mean reversion) with fresh numbers. Treat it as the dress rehearsal for Thursday. The essay questions (why PV fails, copulas, capital) are in your error log and on the cheat sheet, so learn their one-line answers separately.',
+   problems: [
+    {id: 'M3-1', min: 12, title: 'Lintner CAPM table', src: '2026A/B midterm Q2 pattern',
+     q: 'One period, two securities, rf = 0. Expected payoffs 40 and 90. Covariance matrix [[64, 16], [16, 225]]. You are told V₁ = 36. Find the cost of variance risk λ, V₂, the market value, market weights, expected % returns and % SDs for both assets and the market.',
+     hint: 'Cov(asset, market) = its row sum of the matrix: 80 and 241. Var(market) = sum of all entries = 321. Then λ = (μ₁ − V₁)/80.',
+     steps: ['λ = (40 − 36)/80 = 0.05.', 'V₂ = 90 − 0.05 × 241 = 77.95. Market M = 36 + 77.95 = 113.95. Weights 36/113.95 = 31.59% and 68.41%.', 'Returns: 40/36 − 1 = 11.11%; 90/77.95 − 1 = 15.46%; market 130/113.95 − 1 = 14.09%.', 'SDs: √64/36 = 22.22%; √225/77.95 = 19.24%; market √321/113.95 = 15.72%.'],
+     answer: 'λ 0.05 · V₂ 77.95 · M 113.95 · weights 31.59/68.41% · returns 11.11%, 15.46%, 14.09% · SDs 22.22%, 19.24%, 15.72%'},
+    {id: 'M3-2', min: 12, title: 'Series value by GVE', src: '2025A midterm Q1 pattern',
+     q: 'Cash flows are {0, 2, 6, 12, 20, 30, …} (payment (t − 1)·t at time t), first payment in one period, discount rate r per period. Derive V₀ with the MBE/GVE, then evaluate it at r = 5%.',
+     hint: 'V₁ is PV{2, 6, 12, 20, …}. Subtract V₀ term by term: V₁ − V₀ = PV{2, 4, 6, 8, …}.',
+     steps: ['V₀ = PV{0,2,6,12,…}; V₁ = PV{2,6,12,20,…}.', 'V₁ − V₀ = PV{2,4,6,8,…} = 2 × PV{1,2,3,…} = 2(1 + r)/r².', 'GVE with no risk: rV₀ = (V₁ − V₀) + C₁ = 2(1 + r)/r² + 0.', 'V₀ = 2(1 + r)/r³ = 2 × 1.05/0.000125 = $16,800.'],
+     answer: 'V₀ = 2(1 + r)/r³ = $16,800 at 5%'},
+    {id: 'M3-3', min: 8, title: 'Cholesky and making correlated numbers', src: '2025A midterm Q3 pattern',
+     q: 'Find the Cholesky matrix C (lower triangular) of the covariance matrix [[49, 28], [28, 80]]. Then turn the uncorrelated standard normal row u = (1, −0.5) into a correlated row w. Which formula takes you back from W to U?',
+     hint: 'c₁₁ = √49. Correlated rows: W = U·Cᵀ.',
+     steps: ['c₁₁ = √49 = 7. c₂₁ = 28/7 = 4.', 'c₂₂ = √(80 − 4²) = √64 = 8. C = [[7, 0], [4, 8]].', 'w = u·Cᵀ: w₁ = 7 × 1 = 7; w₂ = 4 × 1 + 8 × (−0.5) = 0.', 'Back again: U = W(Cᵀ)⁻¹.'],
+     answer: 'C = [[7, 0], [4, 8]] · w = (7, 0) · U = W(Cᵀ)⁻¹'},
+    {id: 'M3-4', min: 8, title: 'Simulation error', src: '2025A Q4 and 2026A/B Q4 pattern',
+     q: '(a) A simulation of 400 paths reports a mean of 52.30 and maxerr 2.50. Find the standard error, the sample SD, and the number of paths needed for maxerr 1.00. (b) A method is repeated 100 times and the 100 averages have SD 0.80. What is its maxerr?',
+     hint: 'maxerr = 2 × SE and SE = s/√n.',
+     steps: ['(a) SE = 2.50/2 = 1.25.', 's = 1.25 × √400 = 1.25 × 20 = 25.', 'n = (2 × 25/1.00)² = 2,500 paths.', '(b) maxerr = 2 × 0.80/√100 = 0.16.'],
+     answer: 'SE 1.25 · s 25 · n 2,500 · maxerr 0.16'},
+    {id: 'M3-5', min: 8, title: 'TIPS breakeven inflation', src: '2026A/B midterm Q5 pattern',
+     q: 'The 10-year Treasury yields 4.60% and the 10-year TIPS yields 2.10%. (a) What is the implied 10-year annual inflation rate (simple and exact)? (b) Is it the market’s true inflation forecast? Why or why not?',
+     hint: 'Nominal ≈ real + inflation. Exact: (1 + nominal)/(1 + real) − 1.',
+     steps: ['Simple: 4.60% − 2.10% = 2.50% a year.', 'Exact: 1.046/1.021 − 1 = 2.45% a year. Either is accepted.', 'It is only implied CPI inflation: TIPS are indexed to CPI, so it is the market’s CPI expectation.', 'If true inflation runs above CPI, TIPS will not reflect it, even if everyone expects it.'],
+     answer: '2.50% (exact 2.45%) · only CPI inflation, not all inflation'},
+    {id: 'M3-6', min: 10, title: 'Mean reversion numbers', src: '2026A/B midterm Q1 pattern',
+     q: 'Sₜ₊₁ = Sₜ + κ(μ − Sₜ) + σz with S₀ = 60, μ = 50, κ = 0.2, σ = 4. (a) E[S₁] and E[S₅]. (b) SD of S₁ and the long-run SD. (c) Does the expected value rise or fall, and can S go negative? (d) Would you use this for a stock price?',
+     hint: 'E[Sₜ] = μ + (S₀ − μ)(1 − κ)ᵗ. Long-run SD = σ/√(κ(2 − κ)).',
+     steps: ['E[S₁] = 60 + 0.2(50 − 60) = 58. E[S₅] = 50 + 10 × 0.8⁵ = 53.28.', 'SD of S₁ = σ = 4 (one step of noise). Long-run SD = 4/√(0.2 × 1.8) = 6.67, finite.', 'It falls, because S₀ > μ. Yes, it can go negative (normal shocks).', 'No: security prices should not mean-revert, or you could predict and profit. Use it for rates, spreads, commodity prices.'],
+     answer: '58, 53.28 · SD 4, long-run 6.67 · falls (S₀ > μ), can go negative · not for stock prices'}
    ]}
  ]
 };
