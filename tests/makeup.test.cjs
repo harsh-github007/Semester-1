@@ -9,7 +9,7 @@ test('plan covers Dec 5 to Dec 9 (exam Dec 10), learning done by Mon Dec 7, mock
  assert.equal(M.plan.length,5);assert.equal(M.plan[0].date,'2026-12-05');assert.equal(M.plan[4].date,'2026-12-09');
  M.plan.forEach((d,i)=>{const day=new Date(Date.UTC(2026,11,5+i)).toISOString().slice(0,10);assert.equal(d.date,day);assert.ok(d.tasks.length>=3);});
  M.plan.slice(0,3).forEach(d=>assert.ok(/LEARN/.test(d.title),d.label));M.plan.slice(3,5).forEach(d=>assert.ok(d.timed,d.label));
- assert.equal(M.plan.find(d=>d.mock==='M1').date,'2026-12-08');assert.equal(M.plan.find(d=>d.mock==='M2').date,'2026-12-09');
+ assert.equal(M.plan.find(d=>d.mock==='M1').date,'2026-12-08');assert.equal(M.plan.find(d=>d.mock==='M3').date,'2026-12-09');assert.equal(M.mocks.length,3);
  for(const s of M.sets)assert.ok(M.plan.some(d=>(d.sets||[]).includes(s.id)),s.id);
 });
 test('every problem is complete and every set has videos and real lesson links',()=>{
@@ -49,4 +49,7 @@ test('mock answers recompute independently',()=>{
  close((128+2-.6*15)/1.1,110,1e-9);const P=50000/.06*(1-(1.02/1.08)**25);close(P,633701.79,.01);close(-Math.log(1-P*.08/1e5)/Math.log(1.08),9.19);
  const cf=[60,60,60,60,60,60,60,1060],V=pv(cf,.04),D=cf.reduce((s,x,i)=>s+(i+1)*x/1.04**(i+1),0)/V;close(V,1134.65);close(D,6.681,.001);close(-D/1.04*V*.01,-72.89);close(pv(cf,.05)-V,-70.02);
  close(6000/1850000,.003243,1e-6);close(4+3*.9**6,5.594,.001);close(4+3*.9**12,4.847,.001);close(.3/Math.sqrt(.19),.688,.001);assert.ok(4+3*.9**17>4.5&&4+3*.9**18<4.5);
+ const lam=(40-36)/80,V2=90-lam*241,Mk=36+V2;close(lam,.05,1e-9);close(V2,77.95,1e-9);close(36/Mk,.3159,1e-4);close(90/V2-1,.1546,1e-4);close(130/Mk-1,.1409,1e-4);close(15/V2,.1924,1e-4);close(Math.sqrt(321)/Mk,.1572,1e-4);
+ close(2*1.05/.05**3,16800,1e-6);close(Math.sqrt(80-16),8,1e-9);close(1.25*Math.sqrt(400),25,1e-9);close((2*25/1)**2,2500,1e-9);close(2*.8/10,.16,1e-9);
+ close(1.046/1.021-1,.0245,1e-4);close(50+10*.8**5,53.28,.01);close(4/Math.sqrt(.2*1.8),6.67,.01);
 });
