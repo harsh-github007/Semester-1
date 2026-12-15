@@ -45,6 +45,8 @@ The original course content is retained with targeted corrections and scaffoldin
 
 On localhost or HTTPS, the service worker caches the complete lesson/app shell. Wait for “Lessons ready offline.” It serves one version consistently and refreshes when a new cache version is installed. Bump the cache name in `sw.js` when shipping asset changes; reload open pages after an update.
 
+Each installation saves its offline lessons under its own URL path. An update removes older lesson caches for that path only. Caches from versions before v23 have no path label. The update keeps those caches because another installation can still use them.
+
 Local study-pack files and original printable PDFs are not automatically downloaded for offline use. Browser-imported PDFs can be opened offline. External videos, Bloomberg and Brightspace need an internet connection. Offline support may be unavailable in restrictive/private browser modes.
 
 ## Maintain the app
